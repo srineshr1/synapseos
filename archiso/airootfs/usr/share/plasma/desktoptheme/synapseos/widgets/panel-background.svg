@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 42" width="34" height="42">
+  <style id="current-color-scheme" type="text/css">
+    .ColorScheme-Background { color: #24273a; }
+  </style>
+
+  <rect id="center" class="ColorScheme-Background" fill="currentColor" x="1" y="1" width="32" height="32"/>
+  <g fill="#494d64">
+    <rect id="topleft" width="1" height="1"/>
+    <rect id="top" x="1" width="32" height="1"/>
+    <rect id="topright" x="33" width="1" height="1"/>
+    <rect id="left" y="1" width="1" height="32"/>
+    <rect id="right" x="33" y="1" width="1" height="32"/>
+    <rect id="bottomleft" y="33" width="1" height="1"/>
+    <rect id="bottom" x="1" y="33" width="32" height="1"/>
+    <rect id="bottomright" x="33" y="33" width="1" height="1"/>
+  </g>
+
+  <g fill="#ff00ff">
+    <rect id="hint-top-margin" y="35" width="1" height="4"/>
+    <rect id="hint-bottom-margin" x="2" y="35" width="1" height="4"/>
+    <rect id="hint-left-margin" x="4" y="35" width="6" height="1"/>
+    <rect id="hint-right-margin" x="4" y="37" width="6" height="1"/>
+  </g>
+</svg>

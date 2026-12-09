@@ -1,0 +1,1038 @@
+- application [ref=e1]:
+  - iframe [ref=e2]:
+    
+  - iframe [ref=e3]:
+    
+  - iframe [ref=e4]:
+    
+  - banner "Menu bar" [ref=e5]:
+    - generic [ref=e8]:
+      - link "Slides home" [ref=e10] [cursor=pointer]:
+        - /url: https://docs.google.com/presentation/?pli=1&usp=slides_web
+      - generic [ref=e17]:
+        - generic "15 Synapse" [ref=e19]:
+          - 'button "Document status: Saved to Drive." [ref=e778]'
+        - generic [ref=e32]:
+          - button "Anonymous Beaver" [ref=e38]:
+            - img "Anonymous Beaver" [ref=e43] [cursor=pointer]
+          - button "Show all comments" [ref=e45] [cursor=pointer]
+          - generic [ref=e48]:
+            - button "Start slideshow (Ctrl+F5)" [ref=e49]: Slideshow
+            - button "Presentation options" [ref=e50] [cursor=pointer]
+          - button "Share" [disabled] [ref=e53]
+          - link "Sign in" [ref=e58] [cursor=pointer]:
+            - /url: https://accounts.google.com/ServiceLogin?service=wise&passive=1209600&osid=1&continue=https://docs.google.com/presentation/d/1_iCdcAb1VNc4CnTdUu2-TpA5hsBpYS90QHiLUWsWmSE/edit?pli%3D1%26slide%3Did.g3fab498c705_8_84&followup=https://docs.google.com/presentation/d/1_iCdcAb1VNc4CnTdUu2-TpA5hsBpYS90QHiLUWsWmSE/edit?pli%3D1%26slide%3Did.g3fab498c705_8_84&ltmpl=slides&ec=GAZAmQI
+    - generic [ref=e59]:
+      - menubar [ref=e61]:
+        - menuitem "File" [ref=e62] [cursor=pointer]
+        - menuitem "Edit" [ref=e63] [cursor=pointer]
+        - menuitem "View" [ref=e64] [cursor=pointer]
+        - menuitem "Insert" [ref=e65] [cursor=pointer]
+        - menuitem "Format" [ref=e66] [cursor=pointer]
+        - menuitem "Slide" [ref=e67] [cursor=pointer]
+        - menuitem "Arrange" [ref=e68] [cursor=pointer]
+        - menuitem "Tools" [ref=e69] [cursor=pointer]
+        - menuitem "Extensions" [ref=e70] [cursor=pointer]
+        - menuitem "Help" [ref=e71] [cursor=pointer]
+        - menuitem "Accessibility" [ref=e575] [cursor=pointer]
+      - generic [ref=e72]:
+        - generic [ref=e73]:
+          - toolbar "Search the menus (Alt+/)" [ref=e74]:
+            - combobox "Menus" [ref=e76]
+          - toolbar "Main" [ref=e77]:
+            - button "New slide (Ctrl+M)" [ref=e78] [cursor=pointer]
+            - button "New slide with layout" [ref=e83] [cursor=pointer]
+            - separator [disabled] [ref=e89]
+            - button "Undo (Ctrl+Z)" [ref=e90] [cursor=pointer]
+            - button "Redo (Ctrl+Y)" [ref=e95] [cursor=pointer]
+            - button "Print (Ctrl+P)" [ref=e100] [cursor=pointer]
+            - button "Paint format" [disabled] [ref=e105]
+            - button "Zoom in" [ref=e110] [cursor=pointer]
+            - combobox "Zoom" [ref=e115] [cursor=pointer]:
+              - option "Zoom list. Fit selected." [selected] [ref=e118]:
+                - textbox "Zoom" [ref=e119]: Fit
+            - separator [disabled] [ref=e123]
+            - button "Select (Esc)" [pressed] [ref=e124] [cursor=pointer]
+            - button "Text box" [ref=e129] [cursor=pointer]
+            - button "Shape" [ref=e134] [cursor=pointer]
+            - button "Line" [ref=e140] [cursor=pointer]
+            - button "Select line" [ref=e145] [cursor=pointer]
+            - separator [disabled] [ref=e151]
+            - button "Add comment (Ctrl+Alt+M)" [ref=e152] [cursor=pointer]
+            - separator [disabled] [ref=e157]
+            - button "Change background" [ref=e158] [cursor=pointer]:
+              - generic [ref=e159]: Background
+            - separator [disabled] [ref=e161]
+            - button "Apply layout" [ref=e162] [cursor=pointer]:
+              - generic [ref=e163]: Layout
+            - separator [disabled] [ref=e166]
+            - button "Change theme" [ref=e167] [cursor=pointer]:
+              - generic [ref=e168]: Theme
+            - separator [disabled] [ref=e170]
+            - button "More" [ref=e171] [cursor=pointer]
+        - toolbar "Mode and view" [ref=e178]:
+          - button "Your pointer is hidden (Ctrl+Alt+L Ctrl+Alt+M)" [ref=e179] [cursor=pointer]
+          - button "Live pointer settings" [ref=e184] [cursor=pointer]
+          - button "Hide the menus (Ctrl+Shift+F)" [ref=e190] [cursor=pointer]
+  - generic [ref=e196]:
+    - generic [ref=e197]:
+      - navigation [ref=e198]:
+        - img [ref=e201]:
+          - generic [ref=e203]:
+            - generic [ref=e205]: "1"
+            - img [ref=e207]:
+              - generic [ref=e222]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Project
+                          - generic: "Title:"
+                          - generic: AI
+                          - generic: based
+                          - generic: OS
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: "Batch-ID:"
+                          - generic: "15"
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Student
+                          - generic: Team
+                          - generic: "Members:"
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: (1)
+                        - generic:
+                          - generic: Siluveru
+                          - generic: Vashishta
+                          - generic: ","
+                          - generic: 2451-23-751-010
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: (2)
+                        - generic:
+                          - generic: Rudraksha
+                          - generic: Srinesh
+                          - generic: ","
+                          - generic: 2451-23-751-020
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: (3)
+                        - generic:
+                          - generic: Beernelli
+                          - generic: Vishnu,
+                          - generic: 2451-23-751-021
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: "Guide:"
+                          - generic: T.Lakshmi,
+                          - generic: Assistant
+                          - generic: Professor,Dept.
+                          - generic: of
+                          - generic: CSE,
+                          - generic: MVSREC
+            - generic "Anonymous Beaver" [ref=e522]
+          - generic [ref=e234]:
+            - generic [ref=e236]: "2"
+            - img [ref=e238]:
+              - generic [ref=e261]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Project
+                          - generic: "Title:"
+                          - generic: Synapse
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: "Batch-ID:"
+                          - generic: "15"
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Student
+                          - generic: Team
+                          - generic: "Members:"
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: (1)
+                        - generic:
+                          - generic: Siluveru
+                          - generic: Vashishta
+                          - generic: ","
+                          - generic: 2451-23-751-010
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: (2)
+                        - generic:
+                          - generic: Rudraksha
+                          - generic: Srinesh
+                          - generic: ","
+                          - generic: 2451-23-751-020
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: (3)
+                        - generic:
+                          - generic: Beernelli
+                          - generic: Vishnu,
+                          - generic: 2451-23-751-021
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: "Guide:"
+                          - generic: T.Lakshmi,
+                          - generic: Assistant
+                          - generic: Professor,Dept.
+                          - generic: of
+                          - generic: CSE,
+                          - generic: MVSREC
+          - generic [ref=e265]:
+            - generic [ref=e267]: "3"
+            - img [ref=e269]:
+              - generic [ref=e284]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Problem
+                          - generic: Statement:-
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Project
+                          - generic: Scope:-
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Project
+                          - generic: Objectives:-
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: AI
+                          - generic: assistants
+                          - generic: today
+                          - generic: live
+                          - generic: in
+                          - generic: a
+                          - generic: browser
+                          - generic: tab
+                          - generic: "-"
+                          - generic: they
+                          - generic: cannot
+                          - generic: see
+                          - generic: the
+                          - generic: session
+                          - generic: (windows,
+                          - generic: apps,
+                          - generic: processes)
+                          - generic: and
+                          - generic: cannot
+                          - generic: act
+                          - generic: "on"
+                          - generic: it.
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Every
+                          - generic: task
+                          - generic: starts
+                          - generic: by
+                          - generic: copying
+                          - generic: and
+                          - generic: pasting
+                          - generic: context
+                          - generic: the
+                          - generic: machine
+                          - generic: already
+                          - generic: has;
+                          - generic: the
+                          - generic: OS
+                          - generic: exposes
+                          - generic: rich
+                          - generic: state
+                          - generic: (/proc,
+                          - generic: D-Bus,
+                          - generic: window
+                          - generic: manager)
+                          - generic: that
+                          - generic: "no"
+                          - generic: reasoning
+                          - generic: layer
+                          - generic: consumes.
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: "No"
+                          - generic: assistant
+                          - generic: can
+                          - generic: close
+                          - generic: a
+                          - generic: runaway
+                          - generic: process
+                          - generic: draining
+                          - generic: the
+                          - generic: battery,
+                          - generic: even
+                          - generic: when
+                          - generic: it
+                          - generic: can
+                          - generic: name
+                          - generic: it.
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Bolt-on
+                          - generic: integrations
+                          - generic: "rot:"
+                          - generic: per-app
+                          - generic: plugins
+                          - generic: duplicate
+                          - generic: auth,
+                          - generic: permissions
+                          - generic: and
+                          - generic: memory,
+                          - generic: and
+                          - generic: nothing
+                          - generic: composes
+                          - generic: across
+                          - generic: them.
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: An
+                          - generic: Arch
+                          - generic: Linux
+                          - generic: based
+                          - generic: distribution
+                          - generic: (bootable
+                          - generic: ISO)
+                          - generic: with
+                          - generic: a
+                          - generic: Plasma
+                          - generic: "6"
+                          - generic: desktop,
+                          - generic: built
+                          - generic: with
+                          - generic: archiso.
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: A
+                          - generic: system
+                          - generic: assistant
+                          - generic: (synapse-core)
+                          - generic: as
+                          - generic: a
+                          - generic: first-class
+                          - generic: OS
+                          - generic: "service:"
+                          - generic: it
+                          - generic: sees
+                          - generic: the
+                          - generic: session
+                          - generic: and
+                          - generic: acts
+                          - generic: through
+                          - generic: typed,
+                          - generic: capability-gated
+                          - generic: tools
+                          - generic: the
+                          - generic: user
+                          - generic: approves.
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: One-click
+                          - generic: Calamares
+                          - generic: installer;
+                          - generic: preinstalled
+                          - generic: dev
+                          - generic: toolchains
+                          - generic: (C/C++,
+                          - generic: Java,
+                          - generic: Go,
+                          - generic: Rust,
+                          - generic: Python,
+                          - generic: JS/TS),
+                          - generic: editors
+                          - generic: and
+                          - generic: AI
+                          - generic: agents
+                          - generic: (claude,
+                          - generic: codex,
+                          - generic: opencode).
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: An
+                          - generic: OS
+                          - generic: MCP
+                          - generic: server
+                          - generic: (synapseos-mcp)
+                          - generic: exposing
+                          - generic: the
+                          - generic: same
+                          - generic: tools
+                          - generic: to
+                          - generic: coding
+                          - generic: agents.
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Out
+                          - generic: of
+                          - generic: "scope:"
+                          - generic: not
+                          - generic: a
+                          - generic: Linux
+                          - generic: kernel,
+                          - generic: not
+                          - generic: a
+                          - generic: multi-agent
+                          - generic: runtime;
+                          - generic: cloud
+                          - generic: models
+                          - generic: are
+                          - generic: used
+                          - generic: only
+                          - generic: "on"
+                          - generic: opt-in.
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Make
+                          - generic: the
+                          - generic: assistant
+                          - generic: a
+                          - generic: system
+                          - generic: service,
+                          - generic: not
+                          - generic: a
+                          - generic: tab.
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Let
+                          - generic: it
+                          - generic: perceive
+                          - generic: the
+                          - generic: "machine:"
+                          - generic: windows,
+                          - generic: apps,
+                          - generic: processes,
+                          - generic: battery,
+                          - generic: thermals.
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Let
+                          - generic: it
+                          - generic: act
+                          - generic: "safely:"
+                          - generic: launch,
+                          - generic: focus
+                          - generic: and
+                          - generic: close
+                          - generic: apps;
+                          - generic: throttle
+                          - generic: or
+                          - generic: kill
+                          - generic: runaway
+                          - generic: processes
+                          - generic: "-"
+                          - generic: deny
+                          - generic: by
+                          - generic: default,
+                          - generic: confirm
+                          - generic: destructive
+                          - generic: actions.
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Keep
+                          - generic: it
+                          - generic: "local-first:"
+                          - generic: on-device
+                          - generic: inference
+                          - generic: by
+                          - generic: default,
+                          - generic: Ctrl+Alt+S
+                          - generic: kill
+                          - generic: switch,
+                          - generic: append-only
+                          - generic: audit
+                          - generic: log.
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Deliver
+                          - generic: a
+                          - generic: bootable
+                          - generic: ISO
+                          - generic: that
+                          - generic: a
+                          - generic: stranger
+                          - generic: can
+                          - generic: install
+                          - generic: in
+                          - generic: ten
+                          - generic: minutes.
+          - generic [ref=e288]:
+            - generic [ref=e290]: "4"
+            - img [ref=e292]:
+              - generic [ref=e307]:
+                - generic:
+                  - generic: Objectives
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Perceive
+                          - generic: the
+                          - generic: "machine:"
+                          - generic: continuously
+                          - generic: observe
+                          - generic: windows,
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: apps,
+                          - generic: processes,
+                          - generic: battery
+                          - generic: and
+                          - generic: thermals
+                          - generic: from
+                          - generic: OS-level
+                    - generic: sources.
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Act
+                          - generic: through
+                          - generic: typed,
+                          - generic: capability-gated
+                          - generic: tools
+                          - generic: "-"
+                          - generic: launch,
+                          - generic: focus,
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: close,
+                          - generic: throttle,
+                          - generic: kill,
+                          - generic: notify,
+                          - generic: open
+                          - generic: files.
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Stay
+                          - generic: "safe:"
+                          - generic: deny-by-default
+                          - generic: policy,
+                          - generic: confirm
+                          - generic: before
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: destructive
+                          - generic: actions,
+                          - generic: protected
+                          - generic: processes
+                          - generic: (PID
+                          - generic: 1,
+                          - generic: KWin,
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: session),
+                          - generic: Ctrl+Alt+S
+                          - generic: pause.
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Stay
+                          - generic: "local-first:"
+                          - generic: routine
+                          - generic: triage
+                          - generic: on-device;
+                          - generic: cloud
+                          - generic: models
+                          - generic: only
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: "on"
+                          - generic: explicit
+                          - generic: opt-in.
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Stay
+                          - generic: "transparent:"
+                          - generic: append-only
+                          - generic: audit
+                          - generic: log
+                          - generic: of
+                          - generic: every
+                          - generic: action,
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: readable
+                          - generic: by
+                          - generic: the
+                          - generic: user.
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Ship
+                          - generic: as
+                          - generic: a
+                          - generic: bootable
+                          - generic: Arch
+                          - generic: ISO
+                          - generic: with
+                          - generic: a
+                          - generic: one-click
+                          - generic: Calamares
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: installer,
+                          - generic: preinstalled
+                          - generic: toolchains
+                          - generic: and
+                          - generic: AI
+                          - generic: agents.
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Extend
+                          - generic: via
+                          - generic: an
+                          - generic: OS
+                          - generic: MCP
+                          - generic: server
+                          - generic: so
+                          - generic: claude,
+                          - generic: codex
+                          - generic: and
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: opencode
+                          - generic: can
+                          - generic: drive
+                          - generic: the
+                          - generic: same
+                          - generic: tools.
+          - generic [ref=e311]:
+            - generic [ref=e313]: "5"
+            - img [ref=e315]:
+              - generic [ref=e317]: references
+          - generic [ref=e334]:
+            - generic [ref=e336]: "6"
+            - img [ref=e338]:
+              - generic [ref=e340]: Architecture
+          - generic [ref=e357]:
+            - generic [ref=e359]: "7"
+            - img [ref=e361]:
+              - generic [ref=e376]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Usecase
+                          - generic: diagram
+          - generic [ref=e380]:
+            - generic [ref=e382]: "8"
+            - img [ref=e384]:
+              - generic [ref=e399]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Class
+                          - generic: Diagram
+          - generic [ref=e403]:
+            - generic [ref=e405]: "9"
+            - img [ref=e407]:
+              - generic [ref=e422]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Deployed
+                          - generic: Link
+        - generic [ref=e427]:
+          - button "Grid view" [ref=e429]
+          - button "Hide filmstrip" [ref=e435]
+      - generic [ref=e441]:
+        - generic [ref=e444]:
+          - generic:
+            - list
+          - img [ref=e1352]:
+            - generic [ref=e1354]: references
+        - complementary "Speaker notes" [ref=e479]:
+          - textbox "Speaker notes" [ref=e480]:
+            - img [ref=e481]:
+              - generic [ref=e1373]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Click
+                          - generic: to
+                          - generic: add
+                          - generic: speaker
+                          - generic: notes
+      - toolbar "Insertion" [ref=e489]:
+        - button "Stock and web" [disabled] [ref=e490]:
+          - generic [ref=e491]: Media
+        - button "Drive and Photos" [disabled] [ref=e497]:
+          - generic [ref=e498]: Uploads
+        - button "Turn into video" [disabled] [ref=e504]:
+          - generic [ref=e505]: Transform
+    - link "HTML view of the presentation" [ref=e511] [cursor=pointer]:
+      - /url: https://docs.google.com/presentation/d/1_iCdcAb1VNc4CnTdUu2-TpA5hsBpYS90QHiLUWsWmSE/htmlpresent?pli=1
+  - iframe [ref=e512]:
+    
+  - iframe [active] [ref=e513]:
+    - textbox "Document content" [active] [ref=f3e1]:
+      - group
+  - generic [ref=e515]: Banner hidden
+  - region
+  - region [ref=e576]:
+    - generic [ref=e1073]: i
+    - generic [ref=e1074]: t
+    - generic [ref=e1075]: space
+    - generic [ref=e1076]: o
+    - generic [ref=e1077]: p
+    - generic [ref=e1078]: t
+    - generic [ref=e1079]: dash
+    - generic [ref=e1080]: i
+    - generic [ref=e1081]: "n"
+    - generic [ref=e1082]: dot
+    - generic [ref=e1083]: new line
+    - generic [ref=e1084]: S
+    - generic [ref=e1085]: t
+    - generic [ref=e1086]: a
+    - generic [ref=e1087]: "y"
+    - generic [ref=e1088]: space
+    - generic [ref=e1089]: t
+    - generic [ref=e1090]: r
+    - generic [ref=e1091]: a
+    - generic [ref=e1092]: "n"
+    - generic [ref=e1093]: s
+    - generic [ref=e1094]: p
+    - generic [ref=e1095]: a
+    - generic [ref=e1096]: r
+    - generic [ref=e1097]: e
+    - generic [ref=e1098]: "n"
+    - generic [ref=e1099]: t
+    - generic [ref=e1100]: colon
+    - generic [ref=e1101]: space
+    - generic [ref=e1102]: a
+    - generic [ref=e1103]: p
+    - generic [ref=e1104]: p
+    - generic [ref=e1105]: e
+    - generic [ref=e1106]: "n"
+    - generic [ref=e1107]: d
+    - generic [ref=e1108]: dash
+    - generic [ref=e1109]: o
+    - generic [ref=e1110]: "n"
+    - generic [ref=e1111]: l
+    - generic [ref=e1112]: "y"
+    - generic [ref=e1113]: space
+    - generic [ref=e1114]: a
+    - generic [ref=e1115]: u
+    - generic [ref=e1116]: d
+    - generic [ref=e1117]: i
+    - generic [ref=e1118]: t
+    - generic [ref=e1119]: space
+    - generic [ref=e1120]: l
+    - generic [ref=e1121]: o
+    - generic [ref=e1122]: g
+    - generic [ref=e1123]: space
+    - generic [ref=e1124]: o
+    - generic [ref=e1125]: f
+    - generic [ref=e1126]: space
+    - generic [ref=e1127]: e
+    - generic [ref=e1128]: v
+    - generic [ref=e1129]: e
+    - generic [ref=e1130]: r
+    - generic [ref=e1131]: "y"
+    - generic [ref=e1132]: space
+    - generic [ref=e1133]: a
+    - generic [ref=e1134]: c
+    - generic [ref=e1135]: t
+    - generic [ref=e1136]: i
+    - generic [ref=e1137]: o
+    - generic [ref=e1138]: "n"
+    - generic [ref=e1139]: comma
+    - generic [ref=e1140]: space
+    - generic [ref=e1141]: r
+    - generic [ref=e1142]: e
+    - generic [ref=e1143]: a
+    - generic [ref=e1144]: d
+    - generic [ref=e1145]: a
+    - generic [ref=e1146]: b
+    - generic [ref=e1147]: l
+    - generic [ref=e1148]: e
+    - generic [ref=e1149]: space
+    - generic [ref=e1150]: b
+    - generic [ref=e1151]: "y"
+    - generic [ref=e1152]: space
+    - generic [ref=e1153]: t
+    - generic [ref=e1154]: h
+    - generic [ref=e1155]: e
+    - generic [ref=e1156]: space
+    - generic [ref=e1157]: u
+    - generic [ref=e1158]: s
+    - generic [ref=e1159]: e
+    - generic [ref=e1160]: r
+    - generic [ref=e1161]: dot
+    - generic [ref=e1162]: new line
+    - generic [ref=e1163]: S
+    - generic [ref=e1164]: h
+    - generic [ref=e1165]: i
+    - generic [ref=e1166]: p
+    - generic [ref=e1167]: space
+    - generic [ref=e1168]: a
+    - generic [ref=e1169]: s
+    - generic [ref=e1170]: space
+    - generic [ref=e1171]: a
+    - generic [ref=e1172]: space
+    - generic [ref=e1173]: b
+    - generic [ref=e1174]: o
+    - generic [ref=e1175]: o
+    - generic [ref=e1176]: t
+    - generic [ref=e1177]: a
+    - generic [ref=e1178]: b
+    - generic [ref=e1179]: l
+    - generic [ref=e1180]: e
+    - generic [ref=e1181]: space
+    - generic [ref=e1182]: A
+    - generic [ref=e1183]: r
+    - generic [ref=e1184]: c
+    - generic [ref=e1185]: h
+    - generic [ref=e1186]: space
+    - generic [ref=e1187]: I
+    - generic [ref=e1188]: S
+    - generic [ref=e1189]: O
+    - generic [ref=e1190]: space
+    - generic [ref=e1191]: w
+    - generic [ref=e1192]: i
+    - generic [ref=e1193]: t
+    - generic [ref=e1194]: h
+    - generic [ref=e1195]: space
+    - generic [ref=e1196]: a
+    - generic [ref=e1197]: space
+    - generic [ref=e1198]: o
+    - generic [ref=e1199]: "n"
+    - generic [ref=e1200]: e
+    - generic [ref=e1201]: dash
+    - generic [ref=e1202]: c
+    - generic [ref=e1203]: l
+    - generic [ref=e1204]: i
+    - generic [ref=e1205]: c
+    - generic [ref=e1206]: k
+    - generic [ref=e1207]: space
+    - generic [ref=e1208]: C
+    - generic [ref=e1209]: a
+    - generic [ref=e1210]: l
+    - generic [ref=e1211]: a
+    - generic [ref=e1212]: m
+    - generic [ref=e1213]: a
+    - generic [ref=e1214]: r
+    - generic [ref=e1215]: e
+    - generic [ref=e1216]: s
+    - generic [ref=e1217]: space
+    - generic [ref=e1218]: i
+    - generic [ref=e1219]: "n"
+    - generic [ref=e1220]: s
+    - generic [ref=e1221]: t
+    - generic [ref=e1222]: a
+    - generic [ref=e1223]: l
+    - generic [ref=e1224]: l
+    - generic [ref=e1225]: e
+    - generic [ref=e1226]: r
+    - generic [ref=e1227]: comma
+    - generic [ref=e1228]: space
+    - generic [ref=e1229]: p
+    - generic [ref=e1230]: r
+    - generic [ref=e1231]: e
+    - generic [ref=e1232]: i
+    - generic [ref=e1233]: "n"
+    - generic [ref=e1234]: s
+    - generic [ref=e1235]: t
+    - generic [ref=e1236]: a
+    - generic [ref=e1237]: l
+    - generic [ref=e1238]: l
+    - generic [ref=e1239]: e
+    - generic [ref=e1240]: d
+    - generic [ref=e1241]: space
+    - generic [ref=e1242]: t
+    - generic [ref=e1243]: o
+    - generic [ref=e1244]: o
+    - generic [ref=e1245]: l
+    - generic [ref=e1246]: c
+    - generic [ref=e1247]: h
+    - generic [ref=e1248]: a
+    - generic [ref=e1249]: i
+    - generic [ref=e1250]: "n"
+    - generic [ref=e1251]: s
+    - generic [ref=e1252]: space
+    - generic [ref=e1253]: a
+    - generic [ref=e1254]: "n"
+    - generic [ref=e1255]: d
+    - generic [ref=e1256]: space
+    - generic [ref=e1257]: A
+    - generic [ref=e1258]: I
+    - generic [ref=e1259]: space
+    - generic [ref=e1260]: a
+    - generic [ref=e1261]: g
+    - generic [ref=e1262]: e
+    - generic [ref=e1263]: "n"
+    - generic [ref=e1264]: t
+    - generic [ref=e1265]: s
+    - generic [ref=e1266]: dot
+    - generic [ref=e1267]: new line
+    - generic [ref=e1268]: E
+    - generic [ref=e1269]: x
+    - generic [ref=e1270]: t
+    - generic [ref=e1271]: e
+    - generic [ref=e1272]: "n"
+    - generic [ref=e1273]: d
+    - generic [ref=e1274]: space
+    - generic [ref=e1275]: v
+    - generic [ref=e1276]: i
+    - generic [ref=e1277]: a
+    - generic [ref=e1278]: space
+    - generic [ref=e1279]: a
+    - generic [ref=e1280]: "n"
+    - generic [ref=e1281]: space
+    - generic [ref=e1282]: O
+    - generic [ref=e1283]: S
+    - generic [ref=e1284]: space
+    - generic [ref=e1285]: M
+    - generic [ref=e1286]: C
+    - generic [ref=e1287]: P
+    - generic [ref=e1288]: space
+    - generic [ref=e1289]: s
+    - generic [ref=e1290]: e
+    - generic [ref=e1291]: r
+    - generic [ref=e1292]: v
+    - generic [ref=e1293]: e
+    - generic [ref=e1294]: r
+    - generic [ref=e1295]: space
+    - generic [ref=e1296]: s
+    - generic [ref=e1297]: o
+    - generic [ref=e1298]: space
+    - generic [ref=e1299]: c
+    - generic [ref=e1300]: l
+    - generic [ref=e1301]: a
+    - generic [ref=e1302]: u
+    - generic [ref=e1303]: d
+    - generic [ref=e1304]: e
+    - generic [ref=e1305]: comma
+    - generic [ref=e1306]: space
+    - generic [ref=e1307]: c
+    - generic [ref=e1308]: o
+    - generic [ref=e1309]: d
+    - generic [ref=e1310]: e
+    - generic [ref=e1311]: x
+    - generic [ref=e1312]: space
+    - generic [ref=e1313]: a
+    - generic [ref=e1314]: "n"
+    - generic [ref=e1315]: d
+    - generic [ref=e1316]: space
+    - generic [ref=e1317]: o
+    - generic [ref=e1318]: p
+    - generic [ref=e1319]: e
+    - generic [ref=e1320]: "n"
+    - generic [ref=e1321]: c
+    - generic [ref=e1322]: o
+    - generic [ref=e1323]: d
+    - generic [ref=e1324]: e
+    - generic [ref=e1325]: space
+    - generic [ref=e1326]: c
+    - generic [ref=e1327]: a
+    - generic [ref=e1328]: "n"
+    - generic [ref=e1329]: space
+    - generic [ref=e1330]: d
+    - generic [ref=e1331]: r
+    - generic [ref=e1332]: i
+    - generic [ref=e1333]: v
+    - generic [ref=e1334]: e
+    - generic [ref=e1335]: space
+    - generic [ref=e1336]: t
+    - generic [ref=e1337]: h
+    - generic [ref=e1338]: e
+    - generic [ref=e1339]: space
+    - generic [ref=e1340]: s
+    - generic [ref=e1341]: a
+    - generic [ref=e1342]: m
+    - generic [ref=e1343]: e
+    - generic [ref=e1344]: space
+    - generic [ref=e1345]: t
+    - generic [ref=e1346]: o
+    - generic [ref=e1347]: o
+    - generic [ref=e1348]: l
+    - generic [ref=e1349]: s
+    - generic [ref=e1350]: dot
+    - generic [ref=e1351]: new line
+    - generic [ref=e1377]: Slide 5 of 9
+    - generic [ref=e1378]: references
+    - generic [ref=e1379]: "Layout: Title and body"
+    - generic [ref=e1380]: 1 objects on the page
+    - generic [ref=e1381]: Selected

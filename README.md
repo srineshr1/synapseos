@@ -259,7 +259,7 @@ archiso 88; the `uefi-x64.grub.esp`-style names are deprecated stubs that fail.
 
 ## Installing
 
-Boot the ISO → Plasma appears (floating Macchiato panel) → **Install SynapseOS**
+Boot the ISO → Plasma appears (rectangular Macchiato dock) → **Install SynapseOS**
 opens on its own (xdg-autostart). If it does not, launch it from the app
 menu or run `synapseos-installer`.
 
@@ -406,6 +406,7 @@ and log out again.
 | System files in live + target  | files under `archiso/airootfs/etc/...` (they land in /etc of every image)  |
 | Defaults for new desktop users | `archiso/airootfs/etc/skel/` (Plasma + Catppuccin Macchiato)                |
 | Wallpapers                     | `/usr/share/backgrounds/synapseos/desktop.png` + Plasma appletsrc           |
+| Dock layout and app highlights | `archiso/airootfs/usr/share/synapseos/dock.js` and `archiso/airootfs/usr/share/plasma/desktoptheme/synapseos/` |
 | Catppuccin theme files         | `tools/install-catppuccin-plasma.sh`                                        |
 | Build-time rootfs steps        | `archiso/airootfs/root/customize_airootfs.sh`                              |
 | Pre-initramfs install step     | `archiso/airootfs/usr/share/synapseos/prepare.sh`                          |

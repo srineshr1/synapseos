@@ -1,0 +1,872 @@
+#!/usr/bin/env python3
+"""Generate SynapseOS architecture, use-case, and class diagrams as SVG/HTML."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parent
+
+MAUVE = "#7C5CBF"
+BLUE = "#3D6BB3"
+TEAL = "#2A9B8F"
+PEACH = "#C2784A"
+RED = "#C64B5E"
+INK = "#1E2030"
+MUTED = "#5C637A"
+LINE = "#3A4158"
+PAPER = "#F7F6F2"
+WHITE = "#FFFFFF"
+HEADER = "#24273A"
+ELLIPSE = "#EDE6FA"
+ELLIPSE_STROKE = "#7C5CBF"
+ACTOR = "#1E2030"
+GREEN = "#3D8B6E"
+
+FONT = "Inter, 'Noto Sans', 'DejaVu Sans', sans-serif"
+MONO = "'DejaVu Sans Mono', 'Noto Sans Mono', monospace"
+
+
+def svg_head(w: int, h: int, title: str) -> str:
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{title}">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 10 5 L 0 8.8 Z" fill="{LINE}"/>
+    </marker>
+    <marker id="arrow-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="{LINE}" stroke-width="1.4"/>
+    </marker>
+    <marker id="tri-empty" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11 Z" fill="{PAPER}" stroke="{LINE}" stroke-width="1.2"/>
+    </marker>
+    <marker id="diamond-filled" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="11" markerHeight="11" orient="auto">
+      <path d="M 6 1 L 11 6 L 6 11 L 1 6 Z" fill="{LINE}" stroke="{LINE}"/>
+    </marker>
+    <marker id="diamond-empty" viewBox="0 0 12 12" refX="1" refY="6" markerWidth="11" markerHeight="11" orient="auto">
+      <path d="M 6 1 L 11 6 L 6 11 L 1 6 Z" fill="{PAPER}" stroke="{LINE}" stroke-width="1.2"/>
+    </marker>
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#1E2030" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="{w}" height="{h}" fill="{PAPER}"/>
+'''
+
+
+def svg_foot() -> str:
+    return "</svg>\n"
+
+
+def html_wrap(svg: str, w: int, h: int, title: str) -> str:
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>{title}</title>
+  <style>
+    html, body {{ margin: 0; padding: 0; background: {PAPER}; width: {w}px; height: {h}px; overflow: hidden; }}
+    svg {{ display: block; }}
+  </style>
+</head>
+<body>
+{svg}
+</body>
+</html>
+"""
+
+
+def _wrap(text: str, width: int) -> list[str]:
+    words = text.split()
+    lines: list[str] = []
+    cur = ""
+    for word in words:
+        trial = word if not cur else f"{cur} {word}"
+        if len(trial) <= width:
+            cur = trial
+        else:
+            if cur:
+                lines.append(cur)
+            cur = word
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def title_block(x: int, y: int, kicker: str, heading: str, sub: str, w: int) -> str:
+    return f'''
+  <text x="{x}" y="{y}" font-family="{FONT}" font-size="13" font-weight="600" fill="{MAUVE}" letter-spacing="1.6">{kicker}</text>
+  <text x="{x}" y="{y + 34}" font-family="{FONT}" font-size="28" font-weight="700" fill="{INK}">{heading}</text>
+  <text x="{x}" y="{y + 58}" font-family="{FONT}" font-size="14" fill="{MUTED}">{sub}</text>
+  <line x1="{x}" y1="{y + 72}" x2="{x + min(w - 80, 620)}" y2="{y + 72}" stroke="{MAUVE}" stroke-width="2"/>
+'''
+
+
+def rounded_rect(x, y, w, h, fill, stroke=LINE, sw=1.2, r=10, shadow=False) -> str:
+    filt = ' filter="url(#shadow)"' if shadow else ""
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" ry="{r}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{filt}/>'
+
+
+# ---------------------------------------------------------------------------
+# 1. System architecture
+# ---------------------------------------------------------------------------
+
+def system_architecture() -> str:
+    w, h = 1920, 1180
+    s = [svg_head(w, h, "SynapseOS System Architecture")]
+    s.append(title_block(
+        48, 36,
+        "SYNAPSEOS  ·  FIGURE 4.1",
+        "System architecture",
+        "Arch Linux desktop with a first-class session assistant. The ISO is the vehicle; the assistant is the product.",
+        w,
+    ))
+
+    # Outer product box
+    ox, oy, ow, oh = 48, 128, 1260, 1000
+    s.append(rounded_rect(ox, oy, ow, oh, WHITE, LINE, 1.6, 14, True))
+    s.append(f'<text x="{ox + 24}" y="{oy + 32}" font-family="{FONT}" font-size="15" font-weight="700" fill="{INK}">SynapseOS  —  live session and installed system</text>')
+    s.append(f'<text x="{ox + 24}" y="{oy + 52}" font-family="{FONT}" font-size="12" fill="{MUTED}">Identity in /etc/os-release  ·  Plasma 6 Wayland  ·  assistant enabled with the graphical session</text>')
+
+    layers = [
+        ("Interaction", MAUVE,
+         [("synapseos-overlay", "Super+S overlay", "PySide6  ·  voice + text + consent"),
+          ("synapsectl", "CLI", "ask  ·  apps  ·  proc  ·  pause"),
+          ("synapseos-mcp", "stdio MCP", "Claude / Codex / OpenCode")]),
+        ("Session service  —  synapse-core.service", BLUE,
+         [("Planner", "xAI function calling", "grok-4.6  ·  max 8 steps"),
+          ("Policy", "observe / assist / act", "consent  ·  protected set"),
+          ("ToolBroker", "typed OS tools", "apps, proc, windows, shell"),
+          ("Sampler", "perception", "/proc + KWin + .desktop")]),
+        ("Desktop", TEAL,
+         [("KDE Plasma 6", "Wayland session", "Catppuccin Macchiato"),
+          ("KWin / Hyprland", "windows + tiling", "focus / close / layout"),
+          ("SDDM", "greeter", "graphical.target")]),
+        ("Userspace OS", PEACH,
+         [("systemd", "user + system", "synapse-core user unit"),
+          ("pacman / paru", "packages", "official + AUR local repo"),
+          ("PipeWire", "audio", "mic for voice"),
+          ("Calamares", "installer", "live → disk")]),
+        ("Kernel and hardware", MUTED,
+         [("Linux kernel", "not forked", "stock Arch kernel"),
+          ("firmware + KVM", "boot path", "BIOS syslinux  ·  UEFI systemd-boot")]),
+    ]
+
+    ly = oy + 72
+    lx = ox + 20
+    lw = ow - 40
+    layer_h = [168, 176, 150, 150, 132]
+    for (title, accent, cards), lh in zip(layers, layer_h):
+        s.append(rounded_rect(lx, ly, lw, lh, "#FBFAF7", accent, 1.4, 10))
+        s.append(f'<rect x="{lx}" y="{ly}" width="8" height="{lh}" rx="4" fill="{accent}"/>')
+        s.append(f'<text x="{lx + 24}" y="{ly + 26}" font-family="{FONT}" font-size="13" font-weight="700" fill="{accent}">{title.upper()}</text>')
+        n = len(cards)
+        gap = 10
+        cw = (lw - 40 - gap * (n - 1)) / n
+        cy = ly + 42
+        ch = lh - 56
+        for i, (name, role, note) in enumerate(cards):
+            cx = lx + 24 + i * (cw + gap)
+            s.append(rounded_rect(cx, cy, cw, ch, WHITE, "#D8D4CC", 1, 8, True))
+            s.append(f'<text x="{cx + 12}" y="{cy + 26}" font-family="{FONT}" font-size="14" font-weight="700" fill="{INK}">{name}</text>')
+            s.append(f'<text x="{cx + 12}" y="{cy + 46}" font-family="{FONT}" font-size="12" fill="{BLUE}">{role}</text>')
+            s.append(f'<text x="{cx + 12}" y="{cy + 66}" font-family="{FONT}" font-size="11" fill="{MUTED}">{note}</text>')
+        ly += lh + 14
+
+    # Right column: external + build
+    rx, ry, rw = 1336, 128, 536
+    s.append(rounded_rect(rx, ry, rw, 250, WHITE, LINE, 1.6, 14, True))
+    s.append(f'<text x="{rx + 24}" y="{ry + 32}" font-family="{FONT}" font-size="15" font-weight="700" fill="{INK}">External: SpaceXAI</text>')
+    s.append(f'<text x="{rx + 24}" y="{ry + 56}" font-family="{FONT}" font-size="13" fill="{MUTED}">The model never reads /proc or runs a shell.</text>')
+    for i, line in enumerate([
+        "Planner sends session snapshot + tool specs",
+        "Model returns function calls only",
+        "ToolBroker executes locally under Policy",
+        "Mic transcription uses the same API key",
+        "No key → overlay still lists local state",
+    ]):
+        s.append(f'<circle cx="{rx + 32}" cy="{ry + 86 + i * 28}" r="4" fill="{MAUVE}"/>')
+        s.append(f'<text x="{rx + 46}" y="{ry + 90 + i * 28}" font-family="{FONT}" font-size="13" fill="{INK}">{line}</text>')
+
+    s.append(rounded_rect(rx, ry + 270, rw, 430, WHITE, LINE, 1.6, 14, True))
+    s.append(f'<text x="{rx + 24}" y="{ry + 302}" font-family="{FONT}" font-size="15" font-weight="700" fill="{INK}">ISO build pipeline</text>')
+    steps = [
+        ("1", "archiso profile", "packages.x86_64 + airootfs overlays"),
+        ("2", "tools/build-aur.sh", "claude, codex, opencode, paru, helium, Calamares"),
+        ("3", "mkarchiso  (build.sh)", "squashfs live root, BIOS + UEFI boot"),
+        ("4", "out/synapseos-DATE-x86_64.iso", "QEMU/KVM proof, then USB or VM"),
+        ("5", "Calamares on live desktop", "unpackfs + postinstall → installed OS"),
+    ]
+    for i, (n, t, d) in enumerate(steps):
+        y = ry + 328 + i * 70
+        s.append(f'<circle cx="{rx + 42}" cy="{y + 16}" r="16" fill="{HEADER}"/>')
+        s.append(f'<text x="{rx + 42}" y="{y + 21}" text-anchor="middle" font-family="{FONT}" font-size="13" font-weight="700" fill="{WHITE}">{n}</text>')
+        s.append(f'<text x="{rx + 70}" y="{y + 12}" font-family="{FONT}" font-size="14" font-weight="700" fill="{INK}">{t}</text>')
+        s.append(f'<text x="{rx + 70}" y="{y + 32}" font-family="{FONT}" font-size="12" fill="{MUTED}">{d}</text>')
+        if i < len(steps) - 1:
+            s.append(f'<line x1="{rx + 42}" y1="{y + 34}" x2="{rx + 42}" y2="{y + 70}" stroke="{LINE}" stroke-width="1.4"/>')
+
+    s.append(rounded_rect(rx, ry + 720, rw, 280, WHITE, LINE, 1.6, 14, True))
+    s.append(f'<text x="{rx + 24}" y="{ry + 752}" font-family="{FONT}" font-size="15" font-weight="700" fill="{INK}">Hard rules (v1)</text>')
+    rules = [
+        "Not a kernel fork. Not AIOS. Plasma is the desktop.",
+        "Model never gets a root shell (sudo / su / pkexec refused).",
+        "PID 1, KWin, plasmashell, synapse-core cannot be killed.",
+        "Ctrl+Alt+S is the kill switch (pause).",
+        "Destructive verbs confirm in assist mode.",
+        "Audit log records every tool call and mode change.",
+    ]
+    for i, line in enumerate(rules):
+        s.append(f'<text x="{rx + 24}" y="{ry + 782 + i * 28}" font-family="{FONT}" font-size="13" fill="{INK}">{line}</text>')
+
+    s.append(f'<text x="48" y="{h - 22}" font-family="{FONT}" font-size="11" fill="{MUTED}">SynapseOS major project  ·  source of truth: synapse-core + archiso profile  ·  UML / architecture set</text>')
+    s.append(svg_foot())
+    return html_wrap("".join(s), w, h, "SynapseOS System Architecture")
+
+
+# ---------------------------------------------------------------------------
+# 2. Assistant runtime architecture
+# ---------------------------------------------------------------------------
+
+def assistant_architecture() -> str:
+    w, h = 1920, 1180
+    s = [svg_head(w, h, "SynapseOS Assistant Runtime Architecture")]
+    s.append(title_block(
+        48, 36,
+        "SYNAPSEOS  ·  FIGURE 4.2",
+        "Assistant runtime architecture",
+        "The model proposes typed tool calls. Policy decides. Local code acts. Every step is audited.",
+        w,
+    ))
+
+    # Flow boxes row
+    boxes = [
+        (48, "1  User", "Overlay  ·  CLI  ·  MCP client", "Super+S, synapsectl ask,\nclaude mcp add synapseos"),
+        (430, "2  Transport", "UNIX socket JSON-RPC", "$XDG_RUNTIME_DIR/synapseos.sock\nnewline or Content-Length"),
+        (812, "3  Core.handle", "synapse-core", "ask · tools/call · consent\nset_mode · pause · audit"),
+        (1194, "4  Planner", "xAI Responses API", "system prompt + snapshot\nfunction-calling loop"),
+        (1576, "5  SpaceXAI", "grok-4.6", "returns function_call\nnever touches the OS"),
+    ]
+    for x, title, sub, body in boxes:
+        s.append(rounded_rect(x, 128, 296, 168, WHITE, LINE, 1.5, 12, True))
+        s.append(f'<rect x="{x}" y="128" width="296" height="8" rx="4" fill="{MAUVE}"/>')
+        s.append(f'<text x="{x + 16}" y="168" font-family="{FONT}" font-size="15" font-weight="700" fill="{INK}">{title}</text>')
+        s.append(f'<text x="{x + 16}" y="190" font-family="{FONT}" font-size="12" fill="{BLUE}">{sub}</text>')
+        for i, line in enumerate(body.split("\n")):
+            s.append(f'<text x="{x + 16}" y="{214 + i * 20}" font-family="{FONT}" font-size="12" fill="{MUTED}">{line}</text>')
+
+    for x in (344, 726, 1108, 1490):
+        s.append(f'<line x1="{x}" y1="212" x2="{x + 86}" y2="212" stroke="{LINE}" stroke-width="1.6" marker-end="url(#arrow)"/>')
+
+    # Return arrow
+    s.append(f'<path d="M 1724 296 C 1724 340 48 340 48 296" fill="none" stroke="{MAUVE}" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)"/>')
+    s.append(f'<text x="960" y="360" text-anchor="middle" font-family="{FONT}" font-size="12" fill="{MAUVE}">assistant reply + consent prompt streamed back to the client</text>')
+
+    # Tool execution band
+    s.append(rounded_rect(48, 392, 1824, 430, WHITE, LINE, 1.5, 14, True))
+    s.append(f'<text x="72" y="428" font-family="{FONT}" font-size="16" font-weight="700" fill="{INK}">Local execution path  (model is not on this path)</text>')
+
+    exec_boxes = [
+        (72, MAUVE, "ToolBroker.call", ["apps_list / apps_running / apps_launch", "apps_focus / apps_close / windows_list", "browser_open / browser_navigate / tabs", "proc_list / proc_explain / throttle / kill", "sys_status / notify_send / files_open", "shell_run  ·  policy_status / set_mode"]),
+        (540, BLUE, "Policy.check", ["paused → mutating tools denied", "observe → read-only tools only", "assist → auto launch/focus/open", "assist → confirm kill/throttle/close/shell", "act → still confirm shell_run", "protected comms / PID 1 always refused"]),
+        (1008, TEAL, "Perception", ["Sampler.tick every 2s from /proc", "DesktopApp from *.desktop files", "Window list via KWin or hyprctl", "AppGroup: cpu, rss, elapsed, titles", "sysinfo: battery, thermals, load", "SQLite first-seen timestamps"]),
+        (1476, PEACH, "Session effects", ["gtk-launch / kioclient / xdg-open", "KWin: focus + close windows", "SIGSTOP/CONT throttle, SIGTERM kill", "notify-send desktop notifications", "no sudo / su / pkexec / doas", "audit.record every outcome"]),
+    ]
+    for x, accent, title, lines in exec_boxes:
+        s.append(rounded_rect(x, 448, 432, 340, "#FBFAF7", accent, 1.4, 10))
+        s.append(f'<rect x="{x}" y="448" width="8" height="340" rx="4" fill="{accent}"/>')
+        s.append(f'<text x="{x + 24}" y="480" font-family="{FONT}" font-size="15" font-weight="700" fill="{INK}">{title}</text>')
+        for i, line in enumerate(lines):
+            s.append(f'<circle cx="{x + 32}" cy="{512 + i * 42}" r="3.5" fill="{accent}"/>')
+            s.append(f'<text x="{x + 46}" y="{516 + i * 42}" font-family="{FONT}" font-size="13" fill="{INK}">{line}</text>')
+
+    for x in (504, 972, 1440):
+        s.append(f'<line x1="{x}" y1="618" x2="{x + 36}" y2="618" stroke="{LINE}" stroke-width="1.6" marker-end="url(#arrow)"/>')
+
+    # Modes strip
+    s.append(rounded_rect(48, 848, 1824, 280, WHITE, LINE, 1.5, 14, True))
+    s.append(f'<text x="72" y="884" font-family="{FONT}" font-size="16" font-weight="700" fill="{INK}">Policy modes and consent</text>')
+    modes = [
+        (GREEN, "observe", "Read only", "List apps, windows, processes, and sys_status. No launches, kills, or shell."),
+        (BLUE, "assist  (default)", "Help, then ask", "Launch / focus / open run immediately. Kill, throttle, close, and shell_run wait for a yes."),
+        (PEACH, "act  (opt-in)", "Fewer prompts", "Granted verbs may auto-run. shell_run still confirms. Protected processes never die."),
+        (RED, "paused", "Kill switch", "Ctrl+Alt+S or synapsectl pause. Mutating tools denied until resume. Overlay can still show state."),
+    ]
+    for i, (color, name, tag, body) in enumerate(modes):
+        x = 72 + i * 448
+        s.append(rounded_rect(x, 908, 428, 188, "#FBFAF7", color, 1.4, 10))
+        s.append(f'<text x="{x + 16}" y="940" font-family="{FONT}" font-size="15" font-weight="700" fill="{color}">{name}</text>')
+        s.append(f'<text x="{x + 16}" y="964" font-family="{FONT}" font-size="12" fill="{MUTED}">{tag}</text>')
+        for j, line in enumerate(_wrap(body, 42)):
+            s.append(f'<text x="{x + 16}" y="{990 + j * 18}" font-family="{FONT}" font-size="13" fill="{INK}">{line}</text>')
+
+    s.append(f'<text x="48" y="{h - 22}" font-family="{FONT}" font-size="11" fill="{MUTED}">SynapseOS major project  ·  runtime path implemented in usr/lib/synapseos/synapseos/</text>')
+    s.append(svg_foot())
+    return html_wrap("".join(s), w, h, "SynapseOS Assistant Runtime")
+
+
+# ---------------------------------------------------------------------------
+# 3. Use case diagram
+# ---------------------------------------------------------------------------
+
+def stick(cx: int, cy: int, name: str, sub: str = "") -> str:
+    """UML stick-figure actor. Head centre (cx, cy)."""
+    name_y = cy + 78
+    sub_y = cy + 96
+    out = [
+        f'<circle cx="{cx}" cy="{cy}" r="12" fill="none" stroke="{ACTOR}" stroke-width="2"/>',
+        f'<line x1="{cx}" y1="{cy + 12}" x2="{cx}" y2="{cy + 42}" stroke="{ACTOR}" stroke-width="2"/>',
+        f'<line x1="{cx - 18}" y1="{cy + 24}" x2="{cx + 18}" y2="{cy + 24}" stroke="{ACTOR}" stroke-width="2"/>',
+        f'<line x1="{cx}" y1="{cy + 42}" x2="{cx - 16}" y2="{cy + 66}" stroke="{ACTOR}" stroke-width="2"/>',
+        f'<line x1="{cx}" y1="{cy + 42}" x2="{cx + 16}" y2="{cy + 66}" stroke="{ACTOR}" stroke-width="2"/>',
+        f'<text x="{cx}" y="{name_y}" text-anchor="middle" font-family="{FONT}" font-size="14" font-weight="700" fill="{INK}">{name}</text>',
+    ]
+    if sub:
+        out.append(f'<text x="{cx}" y="{sub_y}" text-anchor="middle" font-family="{FONT}" font-size="11" fill="{MUTED}">{sub}</text>')
+    return "\n".join(out)
+
+
+def ellipse(cx, cy, rx, ry, label, lines=1) -> str:
+    t1, t2 = (label, "") if "\n" not in label else label.split("\n", 1)
+    out = [
+        f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="{ELLIPSE}" stroke="{ELLIPSE_STROKE}" stroke-width="1.6"/>',
+    ]
+    if t2:
+        out.append(f'<text x="{cx}" y="{cy - 4}" text-anchor="middle" font-family="{FONT}" font-size="12" font-weight="600" fill="{INK}">{t1}</text>')
+        out.append(f'<text x="{cx}" y="{cy + 14}" text-anchor="middle" font-family="{FONT}" font-size="12" font-weight="600" fill="{INK}">{t2}</text>')
+    else:
+        out.append(f'<text x="{cx}" y="{cy + 4}" text-anchor="middle" font-family="{FONT}" font-size="12" font-weight="600" fill="{INK}">{t1}</text>')
+    return "\n".join(out)
+
+
+def assoc(x1, y1, x2, y2, dashed=False, label="", label_side=0) -> str:
+    dash = ' stroke-dasharray="6 4"' if dashed else ""
+    mx, my = (x1 + x2) / 2, (y1 + y2) / 2 + label_side
+    out = [f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{LINE}" stroke-width="1.25"{dash}/>']
+    if label:
+        out.append(f'<text x="{mx}" y="{my}" text-anchor="middle" font-family="{FONT}" font-size="11" fill="{MAUVE}" font-style="italic">{label}</text>')
+    return "\n".join(out)
+
+
+def dashed_arrow(x1, y1, x2, y2, label, label_side=-10) -> str:
+    mx, my = (x1 + x2) / 2, (y1 + y2) / 2 + label_side
+    return (
+        f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{LINE}" stroke-width="1.25" '
+        f'stroke-dasharray="6 4" marker-end="url(#arrow-open)"/>'
+        f'<text x="{mx}" y="{my}" text-anchor="middle" font-family="{FONT}" font-size="11" fill="{MAUVE}" font-style="italic">{label}</text>'
+    )
+
+
+def use_case_diagram() -> str:
+    w, h = 1920, 1460
+    s = [svg_head(w, h, "SynapseOS Use Case Diagram")]
+    s.append(title_block(
+        48, 36,
+        "SYNAPSEOS  ·  FIGURE 4.3",
+        "Use case diagram",
+        "System boundary is the shipped OS. Actors sit outside. A bus on each side keeps associations off the ellipses.",
+        w,
+    ))
+
+    bx, by, bw, bh = 360, 150, 1200, 1220
+    s.append(f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="8" fill="{WHITE}" stroke="{LINE}" stroke-width="1.8"/>')
+    s.append(f'<text x="{bx + bw/2}" y="{by + 26}" text-anchor="middle" font-family="{FONT}" font-size="16" font-weight="700" fill="{INK}">SynapseOS</text>')
+
+    # Actors
+    s.append(stick(150, 320, "Desktop User", "primary"))
+    s.append(stick(150, 720, "Coding Agent", "Claude / Codex / OpenCode"))
+    s.append(stick(150, 1200, "Installer User", "Calamares"))
+    s.append(stick(1770, 280, "SpaceXAI", "external LLM API"))
+    s.append(stick(1770, 1200, "Plasma session", "KWin, /proc, xdg"))
+
+    rx, ry = 132, 38
+    uc = {
+        "boot":     (540, 250),
+        "menu":     (540, 370),
+        "key":      (540, 490),
+        "mode":     (540, 610),
+        "audit":    (540, 730),
+        "pause":    (540, 850),
+        "install":  (540, 1220),
+        "ask":      (960, 250),
+        "speak":    (960, 370),
+        "inspect":  (960, 490),
+        "launch":   (960, 610),
+        "open":     (960, 730),
+        "kill":     (960, 850),
+        "confirm":  (960, 970),
+        "plan":     (1380, 250),
+        "transcribe": (1380, 370),
+        "mcp":      (1380, 1100),
+        "effects":  (1380, 1220),
+    }
+    labels = {
+        "boot": "Boot live session",
+        "menu": "Open system menu",
+        "key": "Set API key",
+        "mode": "Change policy mode",
+        "audit": "View the audit log",
+        "pause": "Pause or resume",
+        "install": "Install to disk",
+        "ask": "Ask the assistant",
+        "speak": "Speak a command",
+        "inspect": "Inspect running apps",
+        "launch": "Launch, focus, close app",
+        "open": "Open a file or URL",
+        "kill": "Kill or throttle process",
+        "plan": "Plan tool calls",
+        "transcribe": "Transcribe speech",
+        "mcp": "Invoke OS tools (MCP)",
+        "confirm": "Confirm destructive act",
+        "effects": "Apply session effects",
+    }
+    for k, (cx, cy) in uc.items():
+        s.append(ellipse(cx, cy, rx, ry, labels[k]))
+
+    def left_edge(key):
+        cx, cy = uc[key]
+        return cx - rx, cy
+
+    def right_edge(key):
+        cx, cy = uc[key]
+        return cx + rx, cy
+
+    def top_edge(key):
+        cx, cy = uc[key]
+        return cx, cy - ry
+
+    def bot_edge(key):
+        cx, cy = uc[key]
+        return cx, cy + ry
+
+    # Two inner buses so a left-column ellipse is never crossed to reach the
+    # centre column. User attaches to the left bus; a join above the first
+    # row feeds the centre bus.
+    bus_l = bx + 16
+    bus_c = 760
+    left_keys = ["boot", "menu", "key", "mode", "audit", "pause"]
+    center_keys = ["ask", "speak", "inspect", "launch", "open", "kill"]
+    y_join = uc["boot"][1] - 58
+    s.append(f'<line x1="186" y1="344" x2="{bus_l}" y2="344" stroke="{LINE}" stroke-width="1.3"/>')
+    s.append(f'<line x1="{bus_l}" y1="{y_join}" x2="{bus_l}" y2="{uc["pause"][1]}" stroke="{LINE}" stroke-width="1.3"/>')
+    s.append(f'<line x1="{bus_l}" y1="{y_join}" x2="{bus_c}" y2="{y_join}" stroke="{LINE}" stroke-width="1.3"/>')
+    s.append(f'<line x1="{bus_c}" y1="{y_join}" x2="{bus_c}" y2="{uc["kill"][1]}" stroke="{LINE}" stroke-width="1.3"/>')
+    for k in left_keys:
+        x, y = left_edge(k)
+        s.append(f'<line x1="{bus_l}" y1="{y}" x2="{x}" y2="{y}" stroke="{LINE}" stroke-width="1.2"/>')
+    for k in center_keys:
+        x, y = left_edge(k)
+        s.append(f'<line x1="{bus_c}" y1="{y}" x2="{x}" y2="{y}" stroke="{LINE}" stroke-width="1.2"/>')
+
+    # Installer → install only
+    ix, iy = left_edge("install")
+    s.append(f'<line x1="186" y1="1224" x2="{ix}" y2="{iy}" stroke="{LINE}" stroke-width="1.3"/>')
+
+    # Coding agent stays outside the box until MCP's row, then enters.
+    mx, my = left_edge("mcp")
+    s.append(f'<path d="M 172 744 L 230 744 L 230 {my} L {mx} {my}" fill="none" stroke="{LINE}" stroke-width="1.3"/>')
+
+    # Right bus for SpaceXAI
+    bus_r = bx + bw - 18
+    s.append(f'<line x1="1754" y1="304" x2="{bus_r}" y2="304" stroke="{LINE}" stroke-width="1.3"/>')
+    s.append(f'<line x1="{bus_r}" y1="{uc["plan"][1]}" x2="{bus_r}" y2="{uc["transcribe"][1]}" stroke="{LINE}" stroke-width="1.3"/>')
+    for k in ("plan", "transcribe"):
+        x, y = right_edge(k)
+        s.append(f'<line x1="{x}" y1="{y}" x2="{bus_r}" y2="{y}" stroke="{LINE}" stroke-width="1.2"/>')
+
+    # Plasma → apply session effects
+    ex, ey = right_edge("effects")
+    s.append(f'<line x1="1754" y1="{ey}" x2="{ex}" y2="{ey}" stroke="{LINE}" stroke-width="1.3"/>')
+
+    # include / extend between adjacent cells only
+    # Ask → Plan
+    ax, ay = right_edge("ask"); px, py = left_edge("plan")
+    s.append(dashed_arrow(ax, ay, px, py, "«include»", -12))
+    # Speak → Transcribe
+    sx, sy = right_edge("speak"); tx, ty = left_edge("transcribe")
+    s.append(dashed_arrow(sx, sy, tx, ty, "«include»", -12))
+    # Speak → Ask
+    s.append(dashed_arrow(*top_edge("speak"), *bot_edge("ask"), "«include»", -16))
+    # Confirm extends Kill (optional consent)
+    s.append(dashed_arrow(*top_edge("confirm"), *bot_edge("kill"), "«extend»", -16))
+    # Launch / Open / Kill → Apply session effects, via the column gutter
+    gutter = 1210
+    for k in ("launch", "open", "kill"):
+        x, y = right_edge(k)
+        s.append(f'<line x1="{x}" y1="{y}" x2="{gutter}" y2="{y}" stroke="{LINE}" stroke-width="1.2" stroke-dasharray="6 4"/>')
+    s.append(f'<line x1="{gutter}" y1="{uc["launch"][1]}" x2="{gutter}" y2="{uc["effects"][1]}" stroke="{LINE}" stroke-width="1.2" stroke-dasharray="6 4"/>')
+    ex_l = left_edge("effects")
+    s.append(f'<line x1="{gutter}" y1="{uc["effects"][1]}" x2="{ex_l[0]}" y2="{ex_l[1]}" stroke="{LINE}" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#arrow-open)"/>')
+    s.append(f'<text x="{gutter - 8}" y="{(uc["kill"][1] + uc["effects"][1]) / 2}" text-anchor="end" font-family="{FONT}" font-size="11" fill="{MAUVE}" font-style="italic">«include»</text>')
+    s.append(dashed_arrow(*bot_edge("mcp"), *top_edge("effects"), "«include»", -16))
+
+    # Legend
+    s.append(rounded_rect(48, 118, 250, 128, WHITE, LINE, 1, 8, True))
+    s.append(f'<text x="64" y="142" font-family="{FONT}" font-size="12" font-weight="700" fill="{INK}">Notation</text>')
+    s.append(f'<line x1="64" y1="164" x2="130" y2="164" stroke="{LINE}" stroke-width="1.25"/>')
+    s.append(f'<text x="140" y="168" font-family="{FONT}" font-size="12" fill="{MUTED}">association</text>')
+    s.append(f'<line x1="64" y1="188" x2="130" y2="188" stroke="{LINE}" stroke-width="1.25" stroke-dasharray="6 4" marker-end="url(#arrow-open)"/>')
+    s.append(f'<text x="140" y="192" font-family="{FONT}" font-size="12" fill="{MUTED}">«include» / «extend»</text>')
+    s.append(f'<ellipse cx="84" cy="220" rx="22" ry="12" fill="{ELLIPSE}" stroke="{ELLIPSE_STROKE}"/>')
+    s.append(f'<text x="140" y="224" font-family="{FONT}" font-size="12" fill="{MUTED}">use case</text>')
+
+    s.append(f'<text x="48" y="{h - 22}" font-family="{FONT}" font-size="11" fill="{MUTED}">UML 2 use case diagram  ·  «include» is always required  ·  «extend» is the optional consent prompt</text>')
+    s.append(svg_foot())
+    return html_wrap("".join(s), w, h, "SynapseOS Use Case Diagram")
+
+
+# ---------------------------------------------------------------------------
+# 4. Class diagram
+# ---------------------------------------------------------------------------
+
+def class_box(x, y, name, attrs, methods, width=250, header_fill=HEADER, stereo=""):
+    row_h = 18
+    head_h = 36 if not stereo else 48
+    attr_h = 10 + row_h * max(len(attrs), 1)
+    meth_h = 10 + row_h * max(len(methods), 1)
+    h = head_h + attr_h + meth_h
+    parts = [f'<g class="cls" data-name="{name}">']
+    parts.append(f'<rect x="{x}" y="{y}" width="{width}" height="{h}" fill="{WHITE}" stroke="{LINE}" stroke-width="1.35" filter="url(#shadow)"/>')
+    parts.append(f'<rect x="{x}" y="{y}" width="{width}" height="{head_h}" fill="{header_fill}"/>')
+    if stereo:
+        parts.append(f'<text x="{x + width/2}" y="{y + 16}" text-anchor="middle" font-family="{FONT}" font-size="10" fill="#CAD3F5">«{stereo}»</text>')
+        parts.append(f'<text x="{x + width/2}" y="{y + 34}" text-anchor="middle" font-family="{FONT}" font-size="14" font-weight="700" fill="{WHITE}">{name}</text>')
+    else:
+        parts.append(f'<text x="{x + width/2}" y="{y + 24}" text-anchor="middle" font-family="{FONT}" font-size="14" font-weight="700" fill="{WHITE}">{name}</text>')
+    ay = y + head_h
+    parts.append(f'<line x1="{x}" y1="{ay}" x2="{x + width}" y2="{ay}" stroke="{LINE}" stroke-width="1"/>')
+    if attrs:
+        for i, a in enumerate(attrs):
+            parts.append(f'<text x="{x + 10}" y="{ay + 16 + i * row_h}" font-family="{MONO}" font-size="11" fill="{INK}">{a}</text>')
+    else:
+        parts.append(f'<text x="{x + 10}" y="{ay + 16}" font-family="{MONO}" font-size="11" fill="{MUTED}" font-style="italic">—</text>')
+    my = ay + attr_h
+    parts.append(f'<line x1="{x}" y1="{my}" x2="{x + width}" y2="{my}" stroke="{LINE}" stroke-width="1"/>')
+    if methods:
+        for i, m in enumerate(methods):
+            parts.append(f'<text x="{x + 10}" y="{my + 16 + i * row_h}" font-family="{MONO}" font-size="11" fill="{INK}">{m}</text>')
+    else:
+        parts.append(f'<text x="{x + 10}" y="{my + 16}" font-family="{MONO}" font-size="11" fill="{MUTED}" font-style="italic">—</text>')
+    parts.append("</g>")
+    return "".join(parts), h
+
+
+def rel(x1, y1, x2, y2, kind="assoc", label="", end_label="", start_label=""):
+    """kind: assoc | compose | agg | dep | inherit"""
+    marker = {
+        "assoc": "url(#arrow)",
+        "compose": "",
+        "agg": "",
+        "dep": "url(#arrow-open)",
+        "inherit": "url(#tri-empty)",
+        "nav": "url(#arrow)",
+    }[kind]
+    dash = ' stroke-dasharray="5 4"' if kind == "dep" else ""
+    extra = ""
+    if kind == "compose":
+        extra = f' marker-start="url(#diamond-filled)" marker-end="url(#arrow)"'
+        marker = ""
+    elif kind == "agg":
+        extra = f' marker-start="url(#diamond-empty)" marker-end="url(#arrow)"'
+        marker = ""
+    mk = f' marker-end="{marker}"' if marker else ""
+    mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+    out = [f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{LINE}" stroke-width="1.2"{dash}{mk}{extra}/>']
+    if label:
+        out.append(f'<rect x="{mx - 36}" y="{my - 18}" width="72" height="14" fill="{PAPER}"/>')
+        out.append(f'<text x="{mx}" y="{my - 7}" text-anchor="middle" font-family="{FONT}" font-size="11" fill="{MUTED}">{label}</text>')
+    if end_label:
+        out.append(f'<text x="{x2}" y="{y2 - 6}" text-anchor="middle" font-family="{FONT}" font-size="11" fill="{MUTED}">{end_label}</text>')
+    if start_label:
+        out.append(f'<text x="{x1}" y="{y1 - 6}" text-anchor="middle" font-family="{FONT}" font-size="11" fill="{MUTED}">{start_label}</text>')
+    return "".join(out)
+
+
+def _path(d: str, dashed: bool = False, marker_end: str = "", marker_start: str = "") -> str:
+    dash = ' stroke-dasharray="6 4"' if dashed else ""
+    mk = f' marker-end="{marker_end}"' if marker_end else ""
+    ms = f' marker-start="{marker_start}"' if marker_start else ""
+    return f'<path d="{d}" fill="none" stroke="{LINE}" stroke-width="1.25"{dash}{mk}{ms}/>'
+
+
+def class_diagram() -> str:
+    w, h = 2200, 1680
+    head = [svg_head(w, h, "SynapseOS Class Diagram")]
+    head.append(title_block(
+        48, 32,
+        "SYNAPSEOS  ·  FIGURE 4.4",
+        "Class diagram  —  session assistant",
+        "Python package usr/lib/synapseos/synapseos  ·  composition from Core  ·  Overlay talks to Core only over the UNIX socket",
+        w,
+    ))
+    lines: list[str] = ['<g id="relations">']
+    drawn: list[str] = []
+    boxes: dict[str, dict] = {}
+
+    def place(key, x, y, name, attrs, methods, width=250, header_fill=HEADER, stereo=""):
+        svg, height = class_box(x, y, name, attrs, methods, width, header_fill, stereo)
+        drawn.append(svg)
+        boxes[key] = dict(
+            x=x, y=y, w=width, h=height,
+            cx=x + width / 2, cy=y + height / 2,
+            top=(x + width / 2, y),
+            bot=(x + width / 2, y + height),
+            left=(x, y + height / 2),
+            right=(x + width, y + height / 2),
+        )
+
+    def L(key, edge):
+        return boxes[key][edge]
+
+    def label_at(x, y, text):
+        lines.append(f'<rect x="{x - 40}" y="{y - 12}" width="{max(80, 7 * len(text))}" height="16" fill="{PAPER}"/>')
+        lines.append(f'<text x="{x}" y="{y}" text-anchor="middle" font-family="{FONT}" font-size="11" fill="{MUTED}">{text}</text>')
+
+    # --- clients ---
+    place("overlay", 56, 118, "Overlay",
+          ["- client: CoreClient", "- pending_consent: str", "- recording: bool"],
+          ["+ toggle()", "+ show_centered()", "- _ask(text)", "- _decide(allow)", "- _mic_down() / _mic_up()"],
+          290, MAUVE, "PySide6 UI")
+    place("client", 430, 118, "CoreClient",
+          ["- path: Path", "- timeout: float", "- _sock: socket", "- _next_id: int"],
+          ["+ connect(start=True)", "+ close()", "+ call(method, params)", "+ __enter__ / __exit__"],
+          280, BLUE)
+    place("mcp", 800, 118, "mcp  (module)",
+          ["PROTOCOL = 2024-11-05", "SERVER_NAME = synapseos"],
+          ["+ read_message(fp)", "+ write_message(fp)", "+ initialize_result()", "+ tool_spec(...)"],
+          270, TEAL, "functions")
+
+    # --- core ---
+    place("core", 430, 400, "Core",
+          ["+ cfg: Config", "+ policy: Policy", "+ sampler: Sampler",
+           "+ tools: ToolBroker", "+ planner: Planner"],
+          ["+ handle(req, emit)", "+ snapshot_text(limit)",
+           "+ set_mode(mode)", "+ set_paused(paused)", "+ set_key(key)"],
+          280, HEADER)
+
+    # --- collaborators ---
+    place("planner", 56, 740, "Planner",
+          ["- cfg: Config", "- tools: ToolBroker", "MAX_STEPS = 8"],
+          ["+ ask(text, snapshot, on_event)"],
+          270, BLUE)
+    place("broker", 400, 740, "ToolBroker",
+          ["- core: Core", "+ specs: list", "- _handlers: dict"],
+          ["+ call(name, args)", "+ xai_tools()",
+           "+ apps_launch / focus / close",
+           "+ proc_kill / throttle",
+           "+ browser_navigate / shell_run", "- _gate(...)"],
+          280, PEACH)
+    place("policy", 760, 740, "Policy",
+          ["- cfg: Config", "+ pending: dict[str, Pending]",
+           "- _grants: set[str]", "+ mode: str", "+ paused: bool"],
+          ["+ check(tool, args): Decision", "+ status()",
+           "+ take(consent_id)", "+ remember(grant)"],
+          280, RED)
+    place("sampler", 1120, 740, "Sampler",
+          ["- procfs: Path", "- db_path: Path",
+           "- _procs: list[Process]", "- _cpu / _spark"],
+          ["+ tick()", "+ grouped(windows)",
+           "+ refresh_apps()"],
+          250, TEAL)
+
+    # --- perception ---
+    place("app", 1460, 400, "DesktopApp",
+          ["+ id: str", "+ name: str", "+ exec: str",
+           "+ icon: str", "+ wmclass: str", "+ nodisplay: bool"],
+          ["+ to_dict()"],
+          230, HEADER, "dataclass")
+    place("proc", 1710, 400, "Process",
+          ["+ pid: int", "+ comm: str", "+ state: str", "+ ppid: int",
+           "+ rss_kb: int", "+ cpu_pct: float", "+ cmdline: list"],
+          ["+ ticks", "+ to_dict()"],
+          230, HEADER, "dataclass")
+    place("win", 1460, 700, "Window",
+          ["+ id: str", "+ title: str", "+ app_id: str",
+           "+ pid: int", "+ focused: bool", "+ desktop: str"],
+          ["+ to_dict()"],
+          230, HEADER, "dataclass")
+    place("group", 1710, 700, "AppGroup",
+          ["+ key: str", "+ name: str", "+ desktop_id: str",
+           "+ pids: list[int]", "+ cpu_pct: float", "+ rss_kb: int",
+           "+ elapsed_sec: float", "+ windows: list[str]"],
+          ["+ to_dict()"],
+          220, HEADER, "dataclass")
+
+    # --- config ---
+    place("config", 56, 1120, "Config",
+          ["+ model: ModelConfig", "+ policy: PolicyConfig", "+ overlay: OverlayConfig"],
+          ["+ api_key()", "+ has_key()"],
+          260)
+    place("mconfig", 390, 1120, "ModelConfig",
+          ["+ provider: str = xai", "+ base_url: str",
+           "+ model: str = grok-4.6", "+ api_key: str"],
+          [], 250, HEADER, "dataclass")
+    place("pconfig", 680, 1120, "PolicyConfig",
+          ["+ mode: str = assist", "+ paused: bool = False"],
+          [], 230, HEADER, "dataclass")
+    place("oconfig", 950, 1120, "OverlayConfig",
+          ["+ hotkey: str = Meta+S"],
+          [], 220, HEADER, "dataclass")
+    place("decision", 1220, 1120, "Decision",
+          ["+ allow: bool", "+ needs_consent: bool", "+ consent_id: str",
+           "+ summary: str", "+ error: str", "+ reason: str"],
+          ["+ denied(error, reason)"],
+          250, HEADER, "dataclass")
+    place("pending", 1510, 1120, "Pending",
+          ["+ id: str", "+ tool: str", "+ arguments: dict",
+           "+ summary: str", "+ created: float", "+ grant_key: str"],
+          [], 250, HEADER, "dataclass")
+
+    # --- exceptions ---
+    place("exc", 1980, 118, "Exception", [], [], 190, MUTED, "Python")
+    place("toolerr", 1980, 250, "ToolError", ["+ reason: str"], [], 190, RED)
+    place("consent", 1980, 380, "ConsentNeeded", ["+ consent_id: str", "+ summary: str"], [], 190, RED)
+    place("planerr", 1980, 530, "PlannerError", [], [], 190, RED)
+    place("clierr", 1980, 640, "ClientError", [], [], 190, RED)
+    place("rpcerr", 1980, 750, "RpcError",
+          ["+ code: int", "+ message: str", "+ data"], [], 190, RED)
+
+    # associations / composition
+    # Overlay -> CoreClient
+    x1, y1 = L("overlay", "right"); x2, y2 = L("client", "left")
+    lines.append(_path(f"M {x1} {y1} L {x2} {y2}", marker_end="url(#arrow)"))
+    label_at((x1 + x2) / 2, y1 - 8, "uses")
+
+    # CoreClient ..> Core  (socket)
+    x1, y1 = L("client", "bot"); x2, y2 = L("core", "top")
+    lines.append(_path(f"M {x1} {y1} L {x2} {y2}", dashed=True, marker_end="url(#arrow-open)"))
+    label_at((x1 + x2) / 2 + 70, (y1 + y2) / 2, "UNIX socket")
+
+    # MCP ..> Core
+    cx1, cy1 = L("mcp", "bot")
+    cx2, cy2 = L("core", "right")
+    lines.append(_path(f"M {cx1} {cy1} L {cx1} {cy2} L {cx2} {cy2}", dashed=True, marker_end="url(#arrow-open)"))
+    label_at(cx1 + 50, cy2 - 8, "framing")
+
+    # Core composition bus to Planner, ToolBroker, Policy, Sampler
+    bus_y = L("core", "bot")[1] + 36
+    children = ["planner", "broker", "policy", "sampler"]
+    xs = [L(k, "top")[0] for k in children]
+    core_x, core_b = L("core", "bot")
+    lines.append(_path(f"M {core_x} {core_b} L {core_x} {bus_y}", marker_start="url(#diamond-filled)"))
+    lines.append(_path(f"M {min(xs)} {bus_y} L {max(xs)} {bus_y}"))
+    for k, x in zip(children, xs):
+        y = L(k, "top")[1]
+        lines.append(_path(f"M {x} {bus_y} L {x} {y}", marker_end="url(#arrow)"))
+    label_at(core_x + 52, bus_y - 10, "1")
+
+    # Planner -> ToolBroker
+    x1, y1 = L("planner", "right"); x2, y2 = L("broker", "left")
+    lines.append(_path(f"M {x1} {y1} L {x2} {y2}", marker_end="url(#arrow)"))
+    label_at((x1 + x2) / 2, y1 - 8, "calls")
+
+    # ToolBroker -> Policy
+    x1, y1 = L("broker", "right"); x2, y2 = L("policy", "left")
+    lines.append(_path(f"M {x1} {y1} L {x2} {y2}", marker_end="url(#arrow)"))
+    label_at((x1 + x2) / 2, y1 - 8, "gates")
+
+    # Sampler -> perception (orthogonal, stays in the gutter left of the boxes)
+    sx, sy = L("sampler", "right")
+    bus_p = 1410
+    lines.append(_path(f"M {sx} {sy} L {bus_p} {sy}"))
+    ax, ay = L("app", "left")
+    wx, wy = L("win", "left")
+    lines.append(_path(f"M {bus_p} {sy} L {bus_p} {ay} L {ax} {ay}", marker_end="url(#arrow)"))
+    lines.append(_path(f"M {bus_p} {sy} L {bus_p} {wy} L {wx} {wy}", marker_end="url(#arrow)"))
+    label_at(bus_p + 28, ay - 8, "*")
+    label_at(bus_p + 28, wy - 8, "*")
+    px, py = L("proc", "left")
+    gx, gy = L("group", "left")
+    # Reach Process / AppGroup along the top and bottom gutters so the line
+    # does not run through DesktopApp / Window.
+    app_top = L("app", "top")[1] - 16
+    win_bot = L("win", "bot")[1] + 16
+    lines.append(_path(f"M {bus_p} {ay} L {bus_p} {app_top} L {L('proc','top')[0]} {app_top} L {L('proc','top')[0]} {L('proc','top')[1]}", marker_end="url(#arrow)"))
+    lines.append(_path(f"M {bus_p} {wy} L {bus_p} {win_bot} L {L('group','bot')[0]} {win_bot} L {L('group','bot')[0]} {L('group','bot')[1]}", marker_end="url(#arrow)"))
+
+    # Config composition: bus under the row so lines do not cut ModelConfig
+    cfg_b = L("config", "bot")
+    bus2_y = cfg_b[1] + 22
+    lines.append(_path(f"M {cfg_b[0]} {cfg_b[1]} L {cfg_b[0]} {bus2_y}", marker_start="url(#diamond-filled)"))
+    xs2 = [L(k, "bot")[0] for k in ("mconfig", "pconfig", "oconfig")]
+    lines.append(_path(f"M {cfg_b[0]} {bus2_y} L {max(xs2)} {bus2_y}"))
+    for k, x in zip(("mconfig", "pconfig", "oconfig"), xs2):
+        y = L(k, "bot")[1]
+        lines.append(_path(f"M {x} {bus2_y} L {x} {y}", marker_end="url(#arrow)"))
+    label_at(cfg_b[0] + 36, bus2_y + 14, "1")
+
+    # Core -> Config (composition), routed around the left margin so it
+    # does not cut through Planner.
+    c_left = L("core", "left")
+    cfg_left = L("config", "left")
+    lines.append(_path(
+        f"M {c_left[0]} {c_left[1]} L 30 {c_left[1]} L 30 {cfg_left[1]} L {cfg_left[0]} {cfg_left[1]}",
+        marker_start="url(#diamond-filled)", marker_end="url(#arrow)",
+    ))
+
+    # Policy -> Decision, Pending
+    pbot = L("policy", "bot")
+    dtop = L("decision", "top")
+    ptop = L("pending", "top")
+    lines.append(_path(
+        f"M {pbot[0]} {pbot[1]} L {pbot[0]} {pbot[1] + 24} L {dtop[0]} {pbot[1] + 24} L {dtop[0]} {dtop[1]}",
+        marker_end="url(#arrow)",
+    ))
+    label_at(dtop[0], pbot[1] + 18, "creates")
+    lines.append(_path(
+        f"M {pbot[0] + 40} {pbot[1]} L {pbot[0] + 40} {pbot[1] + 48} L {ptop[0]} {pbot[1] + 48} L {ptop[0]} {ptop[1]}",
+        marker_start="url(#diamond-filled)", marker_end="url(#arrow)",
+    ))
+    label_at(ptop[0], pbot[1] + 42, "* Pending")
+
+    # Policy uses Config (already via Core.cfg) skip extra line to reduce clutter
+
+    # inheritance: exceptions, bus on the left so lines do not cut through boxes
+    ex_l = L("exc", "left")
+    bus_x = ex_l[0] - 40
+    last = L("rpcerr", "left")
+    lines.append(_path(f"M {bus_x} {ex_l[1]} L {ex_l[0]} {ex_l[1]}", marker_end="url(#tri-empty)"))
+    lines.append(_path(f"M {bus_x} {ex_l[1]} L {bus_x} {last[1]}"))
+    for k in ("toolerr", "consent", "planerr", "clierr", "rpcerr"):
+        lx, ly = L(k, "left")
+        lines.append(_path(f"M {bus_x} {ly} L {lx} {ly}"))
+
+    lines.append("</g>")
+
+    # legend
+    drawn.append(rounded_rect(56, 1488, 900, 150, WHITE, LINE, 1.2, 10, True))
+    drawn.append(f'<text x="76" y="1516" font-family="{FONT}" font-size="14" font-weight="700" fill="{INK}">Notation</text>')
+    legend = [
+        (96, 1544, "compose", "filled diamond  —  Core owns Policy, Sampler, ToolBroker, Planner, Config"),
+        (96, 1568, "assoc", "solid arrow  —  navigable association / uses"),
+        (96, 1592, "dep", "dashed open arrow  —  Overlay/CLI depend on Core through the socket"),
+        (96, 1616, "inherit", "empty triangle  —  exception hierarchy"),
+    ]
+    drawn.append(_path("M 76 1540 L 130 1540", marker_start="url(#diamond-filled)", marker_end="url(#arrow)"))
+    drawn.append(f'<text x="142" y="1544" font-family="{FONT}" font-size="12" fill="{INK}">composition  —  Core owns Policy, Sampler, ToolBroker, Planner</text>')
+    drawn.append(_path("M 76 1564 L 130 1564", marker_end="url(#arrow)"))
+    drawn.append(f'<text x="142" y="1568" font-family="{FONT}" font-size="12" fill="{INK}">association  —  Planner calls ToolBroker; ToolBroker is gated by Policy</text>')
+    drawn.append(_path("M 76 1588 L 130 1588", dashed=True, marker_end="url(#arrow-open)"))
+    drawn.append(f'<text x="142" y="1592" font-family="{FONT}" font-size="12" fill="{INK}">dependency  —  CoreClient and MCP framing talk to Core over the UNIX socket</text>')
+    drawn.append(_path("M 76 1612 L 130 1612", marker_end="url(#tri-empty)"))
+    drawn.append(f'<text x="142" y="1616" font-family="{FONT}" font-size="12" fill="{INK}">inheritance  —  ToolError, ConsentNeeded, PlannerError, ClientError, RpcError</text>')
+
+    drawn.append(f'<text x="48" y="{h - 22}" font-family="{FONT}" font-size="11" fill="{MUTED}">UML class diagram  ·  attributes and operations taken from the running package, not a sketch</text>')
+    drawn.append(svg_foot())
+    return html_wrap("".join(head + lines + drawn), w, h, "SynapseOS Class Diagram")
+
+
+def write_all() -> None:
+    files = {
+        "system-architecture.html": system_architecture(),
+        "assistant-architecture.html": assistant_architecture(),
+        "use-case.html": use_case_diagram(),
+        "class-diagram.html": class_diagram(),
+    }
+    for name, html in files.items():
+        path = OUT / name
+        path.write_text(html, encoding="utf-8")
+        print("wrote", path)
+
+
+if __name__ == "__main__":
+    write_all()

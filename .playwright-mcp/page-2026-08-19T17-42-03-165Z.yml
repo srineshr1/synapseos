@@ -1,0 +1,375 @@
+- application [ref=e1]:
+  - iframe [ref=e2]:
+    
+  - iframe [ref=e3]:
+    
+  - iframe [ref=e4]:
+    
+  - banner "Menu bar" [ref=e5]:
+    - generic [ref=e8]:
+      - link "Slides home" [ref=e10] [cursor=pointer]:
+        - /url: https://docs.google.com/presentation/?pli=1&usp=slides_web
+      - generic [ref=e17]:
+        - generic "15 Synapse" [ref=e19]:
+          - 'button "Document status: Saved to Drive." [ref=e25]'
+        - generic [ref=e32]:
+          - button "Anonymous Beaver" [ref=e38]:
+            - img "Anonymous Beaver" [ref=e43] [cursor=pointer]
+          - button "Show all comments" [ref=e45] [cursor=pointer]
+          - generic [ref=e48]:
+            - button "Start slideshow (Ctrl+F5)" [ref=e49]: Slideshow
+            - button "Presentation options" [ref=e50] [cursor=pointer]
+          - button "Share" [disabled] [ref=e53]
+          - link "Sign in" [ref=e58] [cursor=pointer]:
+            - /url: https://accounts.google.com/ServiceLogin?service=wise&passive=1209600&osid=1&continue=https://docs.google.com/presentation/d/1_iCdcAb1VNc4CnTdUu2-TpA5hsBpYS90QHiLUWsWmSE/edit?pli%3D1%26slide%3Did.g3fab498c705_8_84&followup=https://docs.google.com/presentation/d/1_iCdcAb1VNc4CnTdUu2-TpA5hsBpYS90QHiLUWsWmSE/edit?pli%3D1%26slide%3Did.g3fab498c705_8_84&ltmpl=slides&ec=GAZAmQI
+    - generic [ref=e59]:
+      - menubar [ref=e61]:
+        - menuitem "File" [ref=e62] [cursor=pointer]
+        - menuitem "Edit" [ref=e63] [cursor=pointer]
+        - menuitem "View" [ref=e64] [cursor=pointer]
+        - menuitem "Insert" [ref=e65] [cursor=pointer]
+        - menuitem "Format" [ref=e66] [cursor=pointer]
+        - menuitem "Slide" [ref=e67] [cursor=pointer]
+        - menuitem "Arrange" [ref=e68] [cursor=pointer]
+        - menuitem "Tools" [ref=e69] [cursor=pointer]
+        - menuitem "Extensions" [ref=e70] [cursor=pointer]
+        - menuitem "Help" [ref=e71] [cursor=pointer]
+      - generic [ref=e72]:
+        - generic [ref=e73]:
+          - toolbar "Search the menus (Alt+/)" [ref=e74]:
+            - combobox "Menus" [ref=e76]
+          - toolbar "Main" [ref=e77]:
+            - button "New slide (Ctrl+M)" [ref=e78] [cursor=pointer]
+            - button "New slide with layout" [ref=e83] [cursor=pointer]
+            - separator [disabled] [ref=e89]
+            - button "Undo (Ctrl+Z)" [ref=e90] [cursor=pointer]
+            - button "Redo (Ctrl+Y)" [ref=e95] [cursor=pointer]
+            - button "Print (Ctrl+P)" [ref=e100] [cursor=pointer]
+            - button "Paint format" [disabled] [ref=e105]
+            - button "Zoom in" [ref=e110] [cursor=pointer]
+            - combobox "Zoom" [ref=e115] [cursor=pointer]:
+              - option "Zoom list. Fit selected." [selected] [ref=e118]:
+                - textbox "Zoom" [ref=e119]: Fit
+            - separator [disabled] [ref=e123]
+            - button "Select (Esc)" [pressed] [ref=e124] [cursor=pointer]
+            - button "Text box" [ref=e129] [cursor=pointer]
+            - button "Shape" [ref=e134] [cursor=pointer]
+            - button "Line" [ref=e140] [cursor=pointer]
+            - button "Select line" [ref=e145] [cursor=pointer]
+            - separator [disabled] [ref=e151]
+            - button "Add comment (Ctrl+Alt+M)" [ref=e152] [cursor=pointer]
+            - separator [disabled] [ref=e157]
+            - button "Change background" [ref=e158] [cursor=pointer]:
+              - generic [ref=e159]: Background
+            - separator [disabled] [ref=e161]
+            - button "Apply layout" [ref=e162] [cursor=pointer]:
+              - generic [ref=e163]: Layout
+            - separator [disabled] [ref=e166]
+            - button "Change theme" [ref=e167] [cursor=pointer]:
+              - generic [ref=e168]: Theme
+            - separator [disabled] [ref=e170]
+            - button "More" [ref=e171] [cursor=pointer]
+        - toolbar "Mode and view" [ref=e178]:
+          - button "Your pointer is hidden (Ctrl+Alt+L Ctrl+Alt+M)" [ref=e179] [cursor=pointer]
+          - button "Live pointer settings" [ref=e184] [cursor=pointer]
+          - button "Hide the menus (Ctrl+Shift+F)" [ref=e190] [cursor=pointer]
+  - generic [ref=e196]:
+    - generic [ref=e197]:
+      - navigation [ref=e198]:
+        - img [ref=e201]:
+          - generic [ref=e203]:
+            - generic [ref=e205]: "1"
+            - img [ref=e207]:
+              - generic [ref=e222]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Project
+                          - generic: "Title:"
+                          - generic: AI
+                          - generic: based
+                          - generic: OS
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: "Batch-ID:"
+                          - generic: "15"
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Student
+                          - generic: Team
+                          - generic: "Members:"
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: (1)
+                        - generic:
+                          - generic: Siluveru
+                          - generic: Vashishta
+                          - generic: ","
+                          - generic: 2451-23-751-010
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: (2)
+                        - generic:
+                          - generic: Rudraksha
+                          - generic: Srinesh
+                          - generic: ","
+                          - generic: 2451-23-751-020
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: (3)
+                        - generic:
+                          - generic: Beernelli
+                          - generic: Vishnu,
+                          - generic: 2451-23-751-021
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: "Guide:"
+                          - generic: T.Lakshmi,
+                          - generic: Assistant
+                          - generic: Professor,Dept.
+                          - generic: of
+                          - generic: CSE,
+                          - generic: MVSREC
+          - generic [ref=e234]:
+            - generic [ref=e236]: "2"
+            - img [ref=e238]:
+              - generic [ref=e261]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Project
+                          - generic: "Title:"
+                          - generic: Synapse
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: "Batch-ID:"
+                          - generic: "15"
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Student
+                          - generic: Team
+                          - generic: "Members:"
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: (1)
+                        - generic:
+                          - generic: Siluveru
+                          - generic: Vashishta
+                          - generic: ","
+                          - generic: 2451-23-751-010
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: (2)
+                        - generic:
+                          - generic: Rudraksha
+                          - generic: Srinesh
+                          - generic: ","
+                          - generic: 2451-23-751-020
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: (3)
+                        - generic:
+                          - generic: Beernelli
+                          - generic: Vishnu,
+                          - generic: 2451-23-751-021
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: "Guide:"
+                          - generic: T.Lakshmi,
+                          - generic: Assistant
+                          - generic: Professor,Dept.
+                          - generic: of
+                          - generic: CSE,
+                          - generic: MVSREC
+          - generic [ref=e265]:
+            - generic [ref=e267]: "3"
+            - img [ref=e269]:
+              - generic [ref=e284]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Problem
+                          - generic: Statement:-
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Project
+                          - generic: Scope:-
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Project
+                          - generic: Objectives:-
+          - generic [ref=e288]:
+            - generic [ref=e290]: "4"
+            - img [ref=e292]:
+              - generic [ref=e294]: objectives
+          - generic [ref=e311]:
+            - generic [ref=e313]: "5"
+            - img [ref=e315]:
+              - generic [ref=e317]: references
+          - generic [ref=e334]:
+            - generic [ref=e336]: "6"
+            - img [ref=e338]:
+              - generic [ref=e340]: Architecture
+          - generic [ref=e357]:
+            - generic [ref=e359]: "7"
+            - img [ref=e361]:
+              - generic [ref=e376]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Usecase
+                          - generic: diagram
+          - generic [ref=e380]:
+            - generic [ref=e382]: "8"
+            - img [ref=e384]:
+              - generic [ref=e399]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Class
+                          - generic: Diagram
+          - generic [ref=e403]:
+            - generic [ref=e405]: "9"
+            - img [ref=e407]:
+              - generic [ref=e422]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Deployed
+                          - generic: Link
+        - generic [ref=e427]:
+          - button "Grid view" [ref=e429]
+          - button "Hide filmstrip" [ref=e435]
+      - generic [ref=e441]:
+        - generic [ref=e444]:
+          - generic:
+            - list
+          - img [ref=e447]:
+            - generic [ref=e464]:
+              - generic:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: Project
+                        - generic: "Title:"
+                        - generic: AI
+                        - generic: based
+                        - generic: OS
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: "Batch-ID:"
+                        - generic: "15"
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: Student
+                        - generic: Team
+                        - generic: "Members:"
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: (1)
+                      - generic:
+                        - generic: Siluveru
+                        - generic: Vashishta
+                        - generic: ","
+                        - generic: 2451-23-751-010
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: (2)
+                      - generic:
+                        - generic: Rudraksha
+                        - generic: Srinesh
+                        - generic: ","
+                        - generic: 2451-23-751-020
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic: (3)
+                      - generic:
+                        - generic: Beernelli
+                        - generic: Vishnu,
+                        - generic: 2451-23-751-021
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic: "Guide:"
+                        - generic: T.Lakshmi,
+                        - generic: Assistant
+                        - generic: Professor,Dept.
+                        - generic: of
+                        - generic: CSE,
+                        - generic: MVSREC
+        - complementary "Speaker notes" [ref=e479]:
+          - textbox "Speaker notes" [ref=e480]:
+            - img [ref=e481]:
+              - generic [ref=e483]:
+                - generic:
+                  - generic:
+                    - generic:
+                      - generic:
+                        - generic:
+                          - generic: Click
+                          - generic: to
+                          - generic: add
+                          - generic: speaker
+                          - generic: notes
+      - toolbar "Insertion" [ref=e489]:
+        - button "Stock and web" [disabled] [ref=e490]:
+          - generic [ref=e491]: Media
+        - button "Drive and Photos" [disabled] [ref=e497]:
+          - generic [ref=e498]: Uploads
+        - button "Turn into video" [disabled] [ref=e504]:
+          - generic [ref=e505]: Transform
+    - link "HTML view of the presentation" [ref=e511] [cursor=pointer]:
+      - /url: https://docs.google.com/presentation/d/1_iCdcAb1VNc4CnTdUu2-TpA5hsBpYS90QHiLUWsWmSE/htmlpresent?pli=1
+  - iframe [ref=e512]:
+    
+  - iframe [active] [ref=e513]:
+    - textbox "Document content" [active] [ref=f3e1]
+    - group
+  - link "Turn on screen reader support" [ref=e514] [cursor=pointer]:
+    - /url: "#"
+  - generic [ref=e515]: Banner hidden
+  - region
+  - region [ref=e516]: To enable screen reader support, press Ctrl+Alt+Z To learn about keyboard shortcuts, press Ctrl+slash

@@ -202,7 +202,7 @@ class Overlay:  # noqa: PLR0904 — UI surface
         top = QHBoxLayout()
         brand = QLabel("SYNAPSE")
         brand.setStyleSheet(f"color: {MAUVE}; font-weight: 700; letter-spacing: 2px;")
-        brand.setFont(QFont("Inter", 10))
+        brand.setFont(QFont("JetBrainsMono Nerd Font", 10))
         self.chip = QLabel("…")
         self.chip.setStyleSheet(self._chip_css(GREEN))
         top.addWidget(brand)

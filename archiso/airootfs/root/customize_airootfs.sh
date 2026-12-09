@@ -151,6 +151,11 @@ if [[ -f /usr/share/synapseos/aether/aether.desktop ]]; then
         /usr/share/applications/aether.desktop
 fi
 
+# kwin >= 6.8 owns /etc/xdg/kwinrulesrc; install our defaults after pacstrap.
+if [[ -f /etc/skel/.config/kwinrulesrc ]]; then
+    install -m 0644 /etc/skel/.config/kwinrulesrc /etc/xdg/kwinrulesrc
+fi
+
 # Bounce overlay for the stock scale effect. Cannot live under
 # /usr/share/kwin-wayland in the profile: kwin owns that path and
 # pacstrap refuses to overwrite it.

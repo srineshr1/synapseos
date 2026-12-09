@@ -68,7 +68,7 @@ Rectangle {
         anchors.leftMargin: 20
         anchors.rightMargin: 20
         color: "#cad3f5"
-        font.family: "Inter"
+        font.family: "JetBrainsMono Nerd Font"
         font.pixelSize: 16
         horizontalAlignment: TextInput.AlignHCenter
         verticalAlignment: TextInput.AlignVCenter
@@ -81,7 +81,7 @@ Rectangle {
         verticalAlignment: Text.AlignVCenter
         text: "user"
         color: "#6e738d"
-        font.family: "Inter"
+        font.family: "JetBrainsMono Nerd Font"
         font.pixelSize: 16
         visible: username.text.length === 0 && !username.activeFocus
       }

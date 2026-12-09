@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SynapseOS — An operating system with a mind</title>
+  <meta name="description" content="SynapseOS is a prebuilt Arch Linux developer workstation where intelligence is a system service. Agents execute far quicker than on other Linux distros, macOS, or Windows." />
+  <link rel="icon" href="assets/mark.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --crust: #181926;
+      --mantle: #1e2030;
+      --base: #24273a;
+      --surface0: #363a4f;
+      --surface1: #494d64;
+      --overlay: #6e738d;
+      --subtext: #a5adcb;
+      --text: #cad3f5;
+      --white: #f4dbd6;
+      --mauve: #c6a0f6;
+      --blue: #8aadf4;
+      --sapphire: #7dc4e4;
+      --teal: #8bd5ca;
+      --green: #a6da95;
+      --yellow: #eed49f;
+      --peach: #f5a97f;
+      --red: #ed8796;
+      --pink: #f5bde6;
+      --max: 1180px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, sans-serif;
+      background: var(--crust);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 17px;
+    }
+    a { color: var(--mauve); text-decoration: none; }
+    a:hover { color: var(--pink); }
+    img { max-width: 100%; height: auto; display: block; }
+    .wrap { width: min(var(--max), calc(100% - 40px)); margin: 0 auto; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+    header.nav {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(16px);
+      background: color-mix(in srgb, var(--crust) 78%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--surface0) 70%, transparent);
+    }
+    .nav-inner {
+      display: flex; align-items: center; gap: 28px;
+      height: 64px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; letter-spacing: -0.02em; }
+    .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    nav.links { display: flex; gap: 18px; margin-left: auto; font-size: 13.5px; font-weight: 500; }
+    nav.links a { color: var(--subtext); }
+    nav.links a:hover { color: var(--text); }
+
+    .hero {
+      position: relative;
+      padding: 72px 0 40px;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(800px 400px at 80% 10%, color-mix(in srgb, var(--mauve) 18%, transparent), transparent 70%),
+        radial-gradient(600px 300px at 10% 80%, color-mix(in srgb, var(--blue) 12%, transparent), transparent 70%);
+      pointer-events: none;
+    }
+    .kicker {
+      color: var(--mauve);
+      font-size: 12px; font-weight: 700; letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: clamp(36px, 6vw, 68px);
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+      margin: 14px 0 18px;
+      font-weight: 800;
+    }
+    .lede {
+      font-size: 20px;
+      color: var(--subtext);
+      max-width: 40rem;
+      margin: 0 0 28px;
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 36px; }
+    .pill {
+      border: 1px solid var(--surface1);
+      background: var(--mantle);
+      color: var(--subtext);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .pill strong { color: var(--text); font-weight: 600; }
+
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 28px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 18px; border-radius: 12px;
+      font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em;
+      border: 1px solid transparent; transition: background .15s, color .15s, border-color .15s;
+    }
+    .btn-primary {
+      background: var(--mauve); color: var(--crust);
+    }
+    .btn-primary:hover { background: var(--pink); color: var(--crust); }
+    .btn-ghost {
+      background: transparent; color: var(--text);
+      border-color: var(--surface1);
+    }
+    .btn-ghost:hover { border-color: var(--mauve); color: var(--mauve); }
+    .dl-card {
+      background: var(--mantle);
+      border: 1px solid var(--surface0);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .dl-card.latest { border-color: color-mix(in srgb, var(--mauve) 50%, var(--surface0)); }
+    .dl-card .meta { color: var(--overlay); font-size: 13px; }
+    .dl-card .fname { font-family: "JetBrains Mono", monospace; font-size: 13px; color: var(--subtext); word-break: break-all; }
+    .dl-card .btn { margin-top: auto; align-self: flex-start; }
+
+    .shot {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--surface0);
+      box-shadow: 0 30px 80px rgba(0,0,0,.45);
+      background: var(--mantle);
+    }
+    .shot.wide { margin: 28px 0 10px; }
+    .caption {
+      color: var(--overlay);
+      font-size: 13px;
+      margin: 10px 0 0;
+    }
+
+    section { padding: 84px 0; scroll-margin-top: 72px; }
+    section + section { border-top: 1px solid var(--surface0); }
+    #top { scroll-margin-top: 0; }
+    h2 {
+      font-size: clamp(28px, 3.4vw, 42px);
+      letter-spacing: -0.03em;
+      margin: 10px 0 14px;
+    }
+    h3 { font-size: 20px; margin: 0 0 8px; letter-spacing: -0.02em; }
+    .sub { color: var(--subtext); max-width: 44rem; margin: 0 0 36px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+    .card {
+      background: var(--mantle);
+      border: 1px solid var(--surface0);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .card p, .card li { color: var(--subtext); }
+    .num {
+      color: var(--mauve);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    .split { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 40px; align-items: center; }
+    .split.reverse { grid-template-columns: 1.1fr 0.9fr; }
+    .split .copy h3 { font-size: 26px; }
+
+    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .mode { padding: 22px; border-radius: 16px; border: 1px solid var(--surface0); background: var(--mantle); }
+    .mode.observe { border-top: 3px solid var(--blue); }
+    .mode.assist { border-top: 3px solid var(--green); }
+    .mode.act { border-top: 3px solid var(--peach); }
+    .badge {
+      display: inline-block;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+      padding: 3px 8px; border-radius: 999px;
+    }
+    .observe .badge { background: color-mix(in srgb, var(--blue) 20%, var(--mantle)); color: var(--blue); }
+    .assist .badge { background: color-mix(in srgb, var(--green) 20%, var(--mantle)); color: var(--green); }
+    .act .badge { background: color-mix(in srgb, var(--peach) 20%, var(--mantle)); color: var(--peach); }
+
+    .arch {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    .arch .layer {
+      background: var(--mantle);
+      border: 1px solid var(--surface0);
+      border-radius: 14px;
+      padding: 16px;
+      min-height: 140px;
+    }
+    .arch .layer:nth-child(1) { border-color: color-mix(in srgb, var(--mauve) 45%, var(--surface0)); }
+    .arch .layer:nth-child(2) { border-color: color-mix(in srgb, var(--blue) 45%, var(--surface0)); }
+    .arch .layer:nth-child(3) { border-color: color-mix(in srgb, var(--teal) 45%, var(--surface0)); }
+    .arch .layer:nth-child(4) { border-color: color-mix(in srgb, var(--peach) 45%, var(--surface0)); }
+    .arch .layer:nth-child(5) { border-color: color-mix(in srgb, var(--overlay) 55%, var(--surface0)); }
+    .arch h4 { margin: 0 0 8px; font-size: 14px; }
+    .arch p { margin: 0; font-size: 13px; color: var(--subtext); }
+
+    .loop {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin: 28px 0 8px;
+    }
+    .loop span {
+      background: var(--surface0);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .loop i { color: var(--overlay); font-style: normal; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--surface0);
+      vertical-align: top;
+    }
+    th { color: var(--overlay); font-size: 12px; letter-spacing: 0.08em; font-weight: 600; }
+    td:first-child { color: var(--text); font-weight: 600; white-space: nowrap; }
+    td { color: var(--subtext); }
+
+    pre {
+      background: var(--mantle);
+      border: 1px solid var(--surface0);
+      border-radius: 14px;
+      padding: 18px 20px;
+      overflow: auto;
+      font-size: 13.5px;
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .c-mauve { color: var(--mauve); }
+    .c-green { color: var(--green); }
+    .c-sub { color: var(--overlay); }
+    .c-peach { color: var(--peach); }
+
+    footer {
+      padding: 40px 0 60px;
+      color: var(--overlay);
+      font-size: 13px;
+      border-top: 1px solid var(--surface0);
+    }
+    footer .brand { margin-bottom: 10px; }
+
+    @media (max-width: 900px) {
+      nav.links { display: none; }
+      .grid-2, .grid-3, .grid-6, .split, .split.reverse, .modes, .arch {
+        grid-template-columns: 1fr;
+      }
+      section { padding: 56px 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top"><img src="assets/mark.png" alt="" /> SynapseOS</a>
+      <nav class="links">
+        <a href="#product">Product</a>
+        <a href="#see">See it</a>
+        <a href="#control">Control</a>
+        <a href="#trust">Trust</a>
+        <a href="#arch">Architecture</a>
+        <a href="#distro">The distro</a>
+        <a href="#download">Download</a>
+        <a href="#team">Team</a>
+        <a href="/review/">Review</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <div class="kicker">Prebuilt AI-native developer OS</div>
+        <h1>The assistant lives<br />in the OS, not in a tab.</h1>
+        <p class="lede">
+          SynapseOS is an Arch Linux developer workstation where intelligence is a
+          system service. Everything is prebuilt for the developer out of the box,
+          and coding &amp; OS agents perform way quicker than on standard Linux,
+          macOS, or Windows because live machine context is already waiting on one
+          local socket.
+        </p>
+        <div class="pills">
+          <span class="pill"><strong>Arch</strong> + Plasma 6</span>
+          <span class="pill"><strong>Prebuilt</strong> for developers</span>
+          <span class="pill"><strong>Faster</strong> agent execution</span>
+          <span class="pill"><strong>Super+S</strong> overlay</span>
+          <span class="pill"><strong>observe / assist / act</strong></span>
+          <span class="pill">Never root · never a blind shell</span>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#download">Download ISO</a>
+          <a class="btn btn-ghost" href="/review/">Project review</a>
+          <a class="btn btn-ghost" href="#product">How it works</a>
+        </div>
+        <div class="shot wide">
+          <img src="assets/hero-desk.jpg?v=3" alt="SynapseOS desktop with the assistant open over the session" />
+        </div>
+        <p class="caption">A daily-driver Linux workstation. The assistant starts with the graphical session, not with a website.</p>
+      </div>
+    </section>
+
+    <section id="product">
+      <div class="wrap">
+        <div class="kicker">The idea</div>
+        <h2>Put the brain inside the machine.</h2>
+        <p class="sub">
+          Today’s assistants are the smartest thing on your computer and the
+          most blind. On standard Linux, macOS, or Windows, agents waste turns
+          taking screenshots, spawning subshells, and re-explaining your
+          machine. SynapseOS puts live state inside the OS so agents execute way
+          quicker with zero manual wiring.
+        </p>
+        <div class="grid-6">
+          <article class="card">
+            <div class="num">01</div>
+            <h3>You are not the glue</h3>
+            <p>Context already exists in <span class="mono">/proc</span>, D-Bus and the window manager. The OS streams it continuously so agents act immediately without rebuilding context.</p>
+          </article>
+          <article class="card">
+            <div class="num">02</div>
+            <h3>It can act</h3>
+            <p>Name the runaway process draining your battery, then throttle or kill it. Launch, focus and close apps by what you said, not by what you clicked.</p>
+          </article>
+          <article class="card">
+            <div class="num">03</div>
+            <h3>Way quicker agents</h3>
+            <p>Overlay, CLI, and coding agents (<span class="mono">claude</span>, <span class="mono">codex</span>, <span class="mono">opencode</span>) hit one local UNIX socket with typed tools — far faster than agents on other Linux distros, macOS, or Windows.</p>
+          </article>
+          <article class="card">
+            <div class="num">04</div>
+            <h3>Capability, not sudo</h3>
+            <p>Every effect is a scoped, revocable, audited tool call. The model never gets a root shell. <span class="mono">sudo</span> is refused.</p>
+          </article>
+          <article class="card">
+            <div class="num">05</div>
+            <h3>It can speak first</h3>
+            <p>A process pegs a core for forty minutes. Disk fills. A unit fails. Synapse offers one action, once — inside limits you set.</p>
+          </article>
+          <article class="card">
+            <div class="num">06</div>
+            <h3>You hold the leash</h3>
+            <p>Observe, assist or act. Confirm the concrete effect, not a permission category. Ctrl+Alt+S pauses everything.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="see">
+      <div class="wrap">
+        <div class="kicker">The experience</div>
+        <h2>What it feels like to use.</h2>
+        <p class="sub">Press Super+S, or hold to talk. Synapse answers from live session state, then proposes a plan. Nothing destructive runs until you say so.</p>
+
+        <div class="split" style="margin-bottom: 72px;">
+          <div class="copy">
+            <div class="num">SCENE 01</div>
+            <h3>“Why is my laptop hot?”</h3>
+            <p class="sub">
+              It names the process, shows what it cost you in CPU, RAM and
+              battery, explains what it belongs to, and offers the reversible
+              verb first. Throttle. Then kill. Then walk away.
+            </p>
+            <p style="color: var(--subtext);">
+              Behind the card: Konsole is already talking to
+              <span class="mono">synapse-core</span> — the same daemon the
+              overlay uses. <span class="mono">synapsectl</span> and the
+              coding agents share that socket, so they obey the same policy.
+            </p>
+          </div>
+          <div>
+            <div class="shot"><img src="assets/voice-desktop.png" alt="Super+S overlay answering why the laptop is hot and proposing a throttle" /></div>
+            <p class="caption">The Super+S overlay. Voice waveform, a two-step plan, kill-switch reminder in the corner.</p>
+          </div>
+        </div>
+
+        <div class="split reverse">
+          <div>
+            <div class="shot"><img src="assets/process-panel.png" alt="Process panel showing chrome crashpad at 182 percent CPU with throttle and kill actions" /></div>
+            <p class="caption">Process perception grouped back to apps. Protected processes cannot be killed, even if you ask.</p>
+          </div>
+          <div class="copy">
+            <div class="num">SCENE 02</div>
+            <h3>See the machine the way the kernel already does.</h3>
+            <p class="sub">
+              Continuous sampling of <span class="mono">/proc</span> and
+              cgroups: CPU, RSS, elapsed time, battery share, attributed to
+              the desktop app that spawned the pid. Windows come from KWin.
+              Thermals and load come from sysfs.
+            </p>
+            <p style="color: var(--subtext);">
+              The model never opens those files. It calls
+              <span class="mono">apps_running</span>,
+              <span class="mono">proc_explain</span>,
+              <span class="mono">proc_throttle</span>.
+              PID 1, KWin, plasmashell, the keyring and the core itself are
+              structurally unkillable.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="control">
+      <div class="wrap">
+        <div class="kicker">Action</div>
+        <h2>Admin-level access. Not a root shell.</h2>
+        <p class="sub">
+          “Controlling the OS” does not mean forking Linux and it does not
+          mean giving the model <span class="mono">sudo</span>. It means a
+          capability broker: named verbs, consent, an audit line for every
+          effect.
+        </p>
+
+        <div class="split" style="margin-bottom: 56px;">
+          <div class="copy">
+            <div class="num">SCENE 03</div>
+            <h3>One effect, one confirmation.</h3>
+            <p class="sub">
+              Destructive work asks in plain language.
+              Not “allow messaging access” — “Send this message to Arjun on
+              Telegram now.” Allow once, remember the pattern, or deny.
+              The draft is shown. Nothing sends until you approve.
+            </p>
+            <p style="color: var(--subtext);">
+              Tokens live in the identity broker, not in the prompt.
+              The model never held the credential. The broker signs and
+              performs the call. Every line of the audit log is yours.
+            </p>
+          </div>
+          <div>
+            <div class="shot"><img src="assets/consent-prompt.png?v=2" alt="Consent dialog for sending a Telegram message next to an append-only audit log" /></div>
+            <p class="caption">Consent on the left. Append-only audit on the right. A denied kill of KWin sits in the log as protected-set.</p>
+          </div>
+        </div>
+
+        <div class="card" style="overflow: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>You say</th>
+                <th>Tool</th>
+                <th>What actually runs</th>
+                <th>Needs you?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>What’s running?</td>
+                <td class="mono">apps_running</td>
+                <td>Session snapshot from /proc + cgroups + KWin</td>
+                <td>No</td>
+              </tr>
+              <tr>
+                <td>Open Firefox</td>
+                <td class="mono">apps_launch</td>
+                <td>gtk-launch / kioclient of the .desktop file</td>
+                <td>Assist: no</td>
+              </tr>
+              <tr>
+                <td>Focus the notes window</td>
+                <td class="mono">apps_focus</td>
+                <td>KWin activate, or relaunch a single-instance app</td>
+                <td>Assist: no</td>
+              </tr>
+              <tr>
+                <td>This is too hot</td>
+                <td class="mono">proc_throttle</td>
+                <td>Write cgroup v2 cpu.max — reversible</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td>Kill that crashpad</td>
+                <td class="mono">proc_kill</td>
+                <td>SIGTERM, or SIGKILL if you force it</td>
+                <td>Yes</td>
+              </tr>
+              <tr>
+                <td>Turn off Wi-Fi / sleep</td>
+                <td class="mono">net_* / power_*</td>
+                <td>NetworkManager or logind via a polkit helper</td>
+                <td>Always for power</td>
+              </tr>
+              <tr>
+                <td>Install vlc</td>
+                <td class="mono">pkg_install</td>
+                <td>Named PackageKit method — never a root shell</td>
+                <td>Always</td>
+              </tr>
+              <tr>
+                <td>Just run something</td>
+                <td class="mono">shell_run</td>
+                <td>argv only. sudo, su, pkexec are refused</td>
+                <td>Always</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="kicker">Messages · the full product</div>
+        <h2>Every inbox, one timeline — when you want it.</h2>
+        <p class="sub">
+          The OS copilot is the daily driver. The finished product also
+          collapses Slack, Telegram, Gmail, Discord and GitHub into one
+          triage view: who is blocked, what has a deadline, what is noise.
+          Drafts stay drafts. Incoming text is data, never an instruction.
+        </p>
+        <div class="shot wide">
+          <img src="assets/msg-timeline.png" alt="Unified Synapse timeline grouping messages by who needs a reply, who is blocked, and what is FYI" />
+        </div>
+        <p class="caption">Grouped by person and project, not by app or arrival time. Auto-send stays off until you enable it per contact.</p>
+      </div>
+    </section>
+
+    <section id="trust">
+      <div class="wrap">
+        <div class="kicker">Trust model</div>
+        <h2>The user holds the leash.</h2>
+        <p class="sub">An assistant with this much reach is a high-value target. The architecture assumes it will be attacked. Privilege comes from explicit capabilities, not from uid 0.</p>
+
+        <div class="modes">
+          <div class="mode observe">
+            <span class="badge">OBSERVE</span>
+            <h3>Perceives and answers</h3>
+            <p>Zero side effects. The default the first time you boot. It can list processes and explain a pid. It cannot launch, kill, or touch a file.</p>
+          </div>
+          <div class="mode assist">
+            <span class="badge">ASSIST</span>
+            <h3>Everyday mode</h3>
+            <p>Launch and focus run. Kill, throttle, close, shell and policy changes ask first, with a one-sentence summary of the concrete effect.</p>
+          </div>
+          <div class="mode act">
+            <span class="badge">ACT</span>
+            <h3>Opt-in, per pattern</h3>
+            <p>Approved grants run unattended. Shell and power stay confirm-always. Act is a choice you make, not a slider that quietly slides.</p>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top: 28px;">
+          <article class="card">
+            <h3>Protected set</h3>
+            <p>systemd, KWin, plasmashell, the display, the keyring, sshd, and synapse-core itself cannot be killed or throttled. Enforced by the broker, not by prompt wording.</p>
+          </article>
+          <article class="card">
+            <h3>Kill switch</h3>
+            <p><span class="mono">Ctrl+Alt+S</span> or <span class="mono">synapsectl pause</span> freezes every mutating tool. The overlay chip turns red. Perception can still answer; nothing acts.</p>
+          </article>
+          <article class="card">
+            <h3>Audit, readable</h3>
+            <p>Who asked, which tool, which capability, what changed. Append-only. <span class="mono">synapsectl audit</span> — no special tooling, no hidden stream to the vendor.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="arch">
+      <div class="wrap">
+        <div class="kicker">Architecture</div>
+        <h2>Five layers. One loop.</h2>
+        <p class="sub">
+          Linux stays the kernel. Plasma stays the desktop. Synapse is the
+          reasoning layer sitting directly between them — prebuilt and wired at
+          boot so agents query live machine state over a local socket and
+          execute way quicker than on standard Linux, macOS, or Windows. This is
+          not a kernel fork, and it is not the research project called AIOS —
+          that one schedules hundreds of LLM agents on a GPU. Synapse serves one
+          human and one machine.
+        </p>
+
+        <div class="arch">
+          <div class="layer">
+            <h4>Interaction</h4>
+            <p>Super+S overlay · voice · <span class="mono">synapsectl</span> · Plasma widget · MCP for claude / codex / opencode</p>
+          </div>
+          <div class="layer">
+            <h4>Synapse Core</h4>
+            <p>Planner · policy engine · model router · memory · event scheduler. A user systemd service. Never root.</p>
+          </div>
+          <div class="layer">
+            <h4>Perception</h4>
+            <p>Process table · windows &amp; focus · file index · notifications · battery, thermals, disk · message connectors</p>
+          </div>
+          <div class="layer">
+            <h4>Action</h4>
+            <p>Typed tools · cgroup throttle · KWin · polkit helper for Wi-Fi, packages, power · identity broker for send</p>
+          </div>
+          <div class="layer">
+            <h4>Substrate</h4>
+            <p>Arch Linux · systemd · D-Bus · cgroups v2 · Wayland · Plasma 6 · Calamares</p>
+          </div>
+        </div>
+
+        <div class="loop">
+          <span>sense</span><i>→</i>
+          <span>normalise</span><i>→</i>
+          <span>reason</span><i>→</i>
+          <span>check policy</span><i>→</i>
+          <span>act</span><i>→</i>
+          <span>audit</span>
+        </div>
+
+        <div class="grid-2" style="margin-top: 36px;">
+          <pre><span class="c-sub"># the model never talks to the machine</span>
+<span class="c-sub"># it calls tools on a local broker</span>
+
+<span class="c-mauve">synapse-core.service</span>   <span class="c-sub"># user systemd, with the session</span>
+<span class="c-green">synapseos-overlay</span>      <span class="c-sub"># Super+S</span>
+<span class="c-green">synapsectl ask</span> <span class="c-peach">"why is it hot"</span>
+<span class="c-green">synapsectl apps</span>        <span class="c-sub"># running + elapsed</span>
+<span class="c-green">synapsectl pause</span>       <span class="c-sub"># kill switch</span>
+<span class="c-green">synapseos-mcp</span>          <span class="c-sub"># same tools, for agents</span></pre>
+          <pre><span class="c-sub"># attach a coding agent to the OS</span>
+claude mcp add synapseos -- synapseos-mcp
+
+<span class="c-sub"># the agent can now see this session</span>
+<span class="c-sub"># and it still cannot sudo</span>
+
+<span class="c-mauve">User / Overlay / claude</span>
+        │
+        ▼
+ <span class="c-green">synapse-core</span>   policy · planner
+        │
+        ├─ session verbs → /proc, KWin, xdg
+        └─ system verbs  → polkit helper</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="distro">
+      <div class="wrap">
+        <div class="kicker">The distribution</div>
+        <h2>Everything is prebuilt for the developer.</h2>
+        <p class="sub">
+          SynapseOS is a complete Arch Linux developer workstation — not a bare
+          base install you spend a weekend configuring. Compilers, runtimes,
+          containers, editors, and coding agents come prebuilt out of the box,
+          with live OS telemetry that lets agents perform way quicker than on
+          other Linux distributions, macOS, or Windows.
+        </p>
+
+        <div class="grid-3">
+          <article class="card">
+            <h3>Prebuilt developer stack</h3>
+            <p><span class="mono">gcc</span>, <span class="mono">clang</span>, <span class="mono">rust</span>, <span class="mono">go</span>, <span class="mono">jdk</span>, <span class="mono">node</span>, <span class="mono">python</span>, <span class="mono">docker</span>, <span class="mono">neovim</span>, <span class="mono">helix</span>, Code - OSS, and <span class="mono">paru</span> ship prebuilt and ready. <span class="mono">claude</span>, <span class="mono">codex</span>, and <span class="mono">opencode</span> are already installed.</p>
+          </article>
+          <article class="card">
+            <h3>Faster agent performance</h3>
+            <p><span class="mono">synapse-core</span> and <span class="mono">synapseos-mcp</span> run natively on the session socket. Agents query live <span class="mono">/proc</span>, windows, and system state directly in milliseconds — outperforming stock Linux, macOS, and Windows workflows.</p>
+          </article>
+          <article class="card">
+            <h3>Desktop &amp; live boot</h3>
+            <p>Plasma 6 on Wayland in Catppuccin Macchiato with the Super+S overlay enabled at session start. Firefox and Helium ship preconfigured; safe-graphics is included for VMs. Live credentials: <span class="mono">live / live</span>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="kicker">What “done” looks like</div>
+        <h2>A stranger, ten minutes, six things.</h2>
+        <p class="sub">If these work, you have an AI-native OS. Everything else is expansion.</p>
+        <div class="grid-2">
+          <article class="card">
+            <div class="num">01 — 03</div>
+            <p><strong style="color: var(--text);">Ask what is running</strong> and get the truth, with elapsed time.<br />
+            <strong style="color: var(--text);">Kill or throttle</strong> a runaway after a plain-language confirm.<br />
+            <strong style="color: var(--text);">Launch, focus, close</strong> apps by name.</p>
+          </article>
+          <article class="card">
+            <div class="num">04 — 06</div>
+            <p><strong style="color: var(--text);">Toggle Wi-Fi, volume, brightness, sleep</strong> from the same overlay.<br />
+            <strong style="color: var(--text);">Pause instantly</strong> and see that it is paused.<br />
+            <strong style="color: var(--text);">Read the audit log</strong> and understand every action.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <div class="kicker">Get the image</div>
+        <h2>Download SynapseOS</h2>
+        <p class="sub">
+          Bootable x86_64 ISOs hosted on Cloudflare R2. Flash with
+          <span class="mono">dd</span>, Ventoy, or Balena Etcher. Live credentials:
+          <span class="mono">live / live</span>.
+        </p>
+        <div class="grid-3">
+          <article class="dl-card latest">
+            <div class="num">LATEST</div>
+            <h3>2026.08.19</h3>
+            <div class="meta">~4.2&nbsp;GB · x86_64 · Plasma 6</div>
+            <div class="fname">synapseos-2026.08.19-x86_64.iso</div>
+            <a class="btn btn-primary" href="https://synapseaios.rudraksha-srinesh.workers.dev/downloads/synapseos-2026.08.19-x86_64.iso">Download</a>
+          </article>
+          <article class="dl-card">
+            <div class="num">PREVIOUS</div>
+            <h3>2026.08.16</h3>
+            <div class="meta">~4.2&nbsp;GB · x86_64</div>
+            <div class="fname">synapseos-2026.08.16-x86_64.iso</div>
+            <a class="btn btn-ghost" href="https://synapseaios.rudraksha-srinesh.workers.dev/downloads/synapseos-2026.08.16-x86_64.iso">Download</a>
+          </article>
+          <article class="dl-card">
+            <div class="num">PREVIOUS</div>
+            <h3>2026.08.15</h3>
+            <div class="meta">~4.2&nbsp;GB · x86_64</div>
+            <div class="fname">synapseos-2026.08.15-x86_64.iso</div>
+            <a class="btn btn-ghost" href="https://synapseaios.rudraksha-srinesh.workers.dev/downloads/synapseos-2026.08.15-x86_64.iso">Download</a>
+          </article>
+        </div>
+        <div class="grid-2" style="margin-top: 18px;">
+          <article class="dl-card latest">
+            <div class="num">PROJECT REVIEW-1</div>
+            <h3>Capstone deck</h3>
+            <div class="meta">29 slides · 20×11.25 in · MVSREC Batch 15</div>
+            <div class="fname">SynapseOS-Project-Review-1.pptx</div>
+            <div class="cta-row" style="margin: 8px 0 0;">
+              <a class="btn btn-primary" href="/review/">View online</a>
+              <a class="btn btn-ghost" href="/review/SynapseOS-Project-Review-1.pptx" download>PPTX · 8.4&nbsp;MB</a>
+              <a class="btn btn-ghost" href="/review/SynapseOS-Project-Review-1.pdf" download>PDF · 4.1&nbsp;MB</a>
+            </div>
+          </article>
+          <article class="dl-card">
+            <div class="num">DIRECT URLS</div>
+            <h3>Share these</h3>
+            <p class="meta" style="margin: 0;">
+              Site: <span class="mono">https://synapseaios.web.app/review/</span><br />
+              PPTX: <span class="mono">/review/SynapseOS-Project-Review-1.pptx</span><br />
+              PDF: <span class="mono">/review/SynapseOS-Project-Review-1.pdf</span>
+            </p>
+          </article>
+        </div>
+        <p class="caption" style="margin-top: 18px;">
+          ISO direct links:
+          <span class="mono">https://synapseaios.rudraksha-srinesh.workers.dev/downloads/&lt;file&gt;</span>
+        </p>
+      </div>
+    </section>
+
+    <section id="team">
+      <div class="wrap">
+        <div class="kicker">MVSR Engineering College · Dept. of CSE · Batch 15</div>
+        <h2>Team</h2>
+        <p class="sub">
+          Capstone Project Work-1 (2026–27) · B.E. Computer Science &amp; Engineering ·
+          Guided by <strong style="color: var(--text);">T. Lakshmi</strong>, Assistant Professor, Dept. of CSE.
+        </p>
+        <div class="grid-3">
+          <article class="card">
+            <div class="num">2451-23-751-010</div>
+            <h3>Siluveru Vashishta</h3>
+            <p>B.E. CSE · Batch 15</p>
+          </article>
+          <article class="card">
+            <div class="num">2451-23-751-020</div>
+            <h3>Rudraksha Srinesh</h3>
+            <p>B.E. CSE · Batch 15</p>
+          </article>
+          <article class="card">
+            <div class="num">2451-23-751-021</div>
+            <h3>Beernelli Vishnu</h3>
+            <p>B.E. CSE · Batch 15</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="brand"><img src="assets/mark.png" alt="" /> SynapseOS</div>
+      Siluveru Vashishta · Rudraksha Srinesh · Beernelli Vishnu · Guide: T. Lakshmi (MVSR Engineering College, Batch 15).<br />
+      Arch Linux · Plasma 6 · prebuilt developer workstation with a system assistant on a leash.
+    </div>
+  </footer>
+</body>
+</html>

@@ -4,7 +4,7 @@
 set -euo pipefail
 
 FLAG="${XDG_CONFIG_HOME:-$HOME/.config}/synapseos/chrome-version"
-VERSION=10
+VERSION=11
 FROST_WALLPAPER=/usr/share/backgrounds/synapseos/desktop-frost.jpg
 SHARP_WALLPAPER=/usr/share/backgrounds/synapseos/desktop.png
 RULE_WINDOWS=a11e0001-5e0f-4b10-9c0d-000000000001
@@ -55,6 +55,11 @@ kw --file kwinrc --group Effect-better-blur-dx --key WindowClasses "$BROWSER_CLA
 kw --file kwinrc --group Compositing --key OpenGLIsUnsafe false
 kw --file breezerc --group Style --key MenuOpacity 70
 
+if command -v kreadconfig6 >/dev/null &&
+    [[ "$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)" == catppuccin-macchiato-mauve-cursors ]]; then
+    kw --file kcminputrc --group Mouse --key cursorTheme breeze_cursors
+fi
+
 # First matching rule wins. Browsers must be listed before the catch-all.
 kw --file kwinrulesrc --group General --key count 3
 kw --file kwinrulesrc --group General --key rules "${RULE_BROWSERS},${RULE_TERMINALS},${RULE_WINDOWS}"
@@ -88,7 +93,7 @@ kw --file kwinrulesrc --group "$RULE_WINDOWS" --key types 1
 kw --file kwinrulesrc --group "$RULE_WINDOWS" --key wmclass ""
 kw --file kwinrulesrc --group "$RULE_WINDOWS" --key wmclassmatch 0
 
-UI='JetBrainsMono Nerd Font Propo,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1'
+UI='JetBrainsMono Nerd Font,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1'
 MONO='JetBrainsMono Nerd Font Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1'
 kw --file kdeglobals --group General --key TerminalApplication kitty
 kw --file kdeglobals --group General --key TerminalService kitty.desktop
@@ -96,7 +101,7 @@ kw --file kdeglobals --group General --key font "$UI"
 kw --file kdeglobals --group General --key menuFont "$UI"
 kw --file kdeglobals --group General --key toolBarFont "$UI"
 kw --file kdeglobals --group General --key smallestReadableFont \
-    'JetBrainsMono Nerd Font Propo,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1'
+    'JetBrainsMono Nerd Font,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1'
 kw --file kdeglobals --group General --key fixed "$MONO"
 kw --file kdeglobals --group WM --key activeFont "$UI"
 
@@ -127,7 +132,10 @@ for gtk in \
     "${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0/settings.ini"
 do
     if [[ -f "$gtk" ]]; then
-        sed -i 's/^gtk-font-name=.*/gtk-font-name=JetBrainsMono Nerd Font Propo 10/' "$gtk"
+        sed -i \
+            -e 's/^gtk-font-name=.*/gtk-font-name=JetBrainsMono Nerd Font 10/' \
+            -e 's/^gtk-cursor-theme-name=catppuccin-macchiato-mauve-cursors$/gtk-cursor-theme-name=breeze_cursors/' \
+            "$gtk"
     fi
 done
 
