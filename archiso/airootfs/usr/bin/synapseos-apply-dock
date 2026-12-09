@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Apply the floating Macchiato dock once per layout version.
+# Apply the SynapseOS dock once per layout version.
 set -euo pipefail
 
 FLAG="${XDG_CONFIG_HOME:-$HOME/.config}/synapseos/dock-version"
-VERSION=10
+VERSION=11
 SCRIPT="${SYNAPSEOS_DOCK_JS:-/usr/share/synapseos/dock.js}"
 
 mkdir -p "$(dirname "$FLAG")"
@@ -14,6 +14,8 @@ fi
 if [[ ! -f "$SCRIPT" ]]; then
     exit 0
 fi
+
+plasma-apply-desktoptheme synapseos
 
 # plasmashell exports this on the session bus after it is up.
 for _ in $(seq 1 40); do

@@ -1,0 +1,9 @@
+{
+    "KPlugin": {
+        "Id": "synapseos",
+        "Name": "SynapseOS",
+        "Description": "Square dock and task outlines for SynapseOS",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "5.0"
+}

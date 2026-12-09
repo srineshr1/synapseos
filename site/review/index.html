@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Project Review-1 — SynapseOS</title>
+  <meta name="description" content="SynapseOS capstone Project Review-1 deck. 29 slides covering problem, architecture, tools, status, and the path after Review-1." />
+  <link rel="icon" href="/assets/mark.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --crust: #181926;
+      --mantle: #1e2030;
+      --base: #24273a;
+      --surface0: #363a4f;
+      --surface1: #494d64;
+      --overlay: #6e738d;
+      --subtext: #a5adcb;
+      --text: #cad3f5;
+      --white: #f4dbd6;
+      --mauve: #c6a0f6;
+      --blue: #8aadf4;
+      --green: #a6da95;
+      --peach: #f5a97f;
+      --pink: #f5bde6;
+      --max: 1180px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, sans-serif;
+      background: var(--crust);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 17px;
+    }
+    a { color: var(--mauve); text-decoration: none; }
+    a:hover { color: var(--pink); }
+    .wrap { width: min(var(--max), calc(100% - 40px)); margin: 0 auto; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+    header.nav {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(16px);
+      background: color-mix(in srgb, var(--crust) 78%, transparent);
+      border-bottom: 1px solid color-mix(in srgb, var(--surface0) 70%, transparent);
+    }
+    .nav-inner {
+      display: flex; align-items: center; gap: 28px;
+      height: 64px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; letter-spacing: -0.02em; }
+    .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    nav.links { display: flex; gap: 18px; margin-left: auto; font-size: 13.5px; font-weight: 500; }
+    nav.links a { color: var(--subtext); }
+    nav.links a:hover { color: var(--text); }
+
+    .hero { padding: 56px 0 28px; }
+    .kicker {
+      color: var(--mauve);
+      font-size: 12px; font-weight: 700; letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      margin: 12px 0 14px;
+      font-weight: 800;
+    }
+    .lede {
+      font-size: 18px;
+      color: var(--subtext);
+      max-width: 44rem;
+      margin: 0 0 24px;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 18px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 18px; border-radius: 12px;
+      font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em;
+      border: 1px solid transparent; transition: background .15s, color .15s, border-color .15s;
+    }
+    .btn-primary { background: var(--mauve); color: var(--crust); }
+    .btn-primary:hover { background: var(--pink); color: var(--crust); }
+    .btn-ghost {
+      background: transparent; color: var(--text);
+      border-color: var(--surface1);
+    }
+    .btn-ghost:hover { border-color: var(--mauve); color: var(--mauve); }
+    .meta { color: var(--overlay); font-size: 13px; }
+
+    .viewer-wrap {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--surface0);
+      box-shadow: 0 30px 80px rgba(0,0,0,.45);
+      background: var(--mantle);
+    }
+    .viewer {
+      width: 100%;
+      height: min(78vh, 820px);
+      border: 0;
+      display: block;
+      background: #111;
+    }
+    .caption {
+      color: var(--overlay);
+      font-size: 13px;
+      margin: 12px 0 0;
+    }
+
+    section { padding: 56px 0 72px; }
+    h2 {
+      font-size: clamp(24px, 3vw, 34px);
+      letter-spacing: -0.03em;
+      margin: 8px 0 18px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--surface0);
+      vertical-align: top;
+    }
+    th { color: var(--overlay); font-size: 12px; letter-spacing: 0.08em; font-weight: 600; }
+    td:first-child { color: var(--mauve); font-weight: 600; font-family: "JetBrains Mono", monospace; white-space: nowrap; width: 4.5rem; }
+    td { color: var(--subtext); }
+
+    footer {
+      padding: 40px 0 60px;
+      color: var(--overlay);
+      font-size: 13px;
+      border-top: 1px solid var(--surface0);
+    }
+    footer .brand { margin-bottom: 10px; }
+
+    @media (max-width: 900px) {
+      nav.links { display: none; }
+      .viewer { height: 56vh; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="/"><img src="/assets/mark.png" alt="" /> SynapseOS</a>
+      <nav class="links">
+        <a href="/#product">Product</a>
+        <a href="/#arch">Architecture</a>
+        <a href="/#download">Download</a>
+        <a href="/review/">Review</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="kicker">Capstone Project Work-1 · 2026-27 · Batch 15</div>
+        <h1>Project Review-1</h1>
+        <p class="lede">
+          29 slides on why the assistant should live in the OS, the architecture
+          generated from the running code, what a stranger can do today, and
+          what is still open after Review-1.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="SynapseOS-Project-Review-1.pptx" download>Download PPTX · 8.4&nbsp;MB</a>
+          <a class="btn btn-ghost" href="SynapseOS-Project-Review-1.pdf" download>Download PDF · 4.1&nbsp;MB</a>
+        </div>
+        <p class="meta">
+          MVSR Engineering College · Department of CSE · Batch 15 · 20&nbsp;×&nbsp;11.25&nbsp;in<br />
+          Team: Siluveru Vashishta (2451-23-751-010) · Rudraksha Srinesh (2451-23-751-020) · Beernelli Vishnu (2451-23-751-021)<br />
+          Guide: T. Lakshmi, Assistant Professor, Dept. of CSE
+        </p>
+
+        <div class="viewer-wrap" style="margin-top: 28px;">
+          <iframe
+            class="viewer"
+            title="SynapseOS Project Review-1"
+            src="SynapseOS-Project-Review-1.pdf#view=FitH"
+          ></iframe>
+        </div>
+        <p class="caption">
+          Direct files:
+          <a href="https://synapseaios.web.app/review/SynapseOS-Project-Review-1.pptx">.pptx</a>
+          ·
+          <a href="https://synapseaios.web.app/review/SynapseOS-Project-Review-1.pdf">.pdf</a>
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="kicker">Outline</div>
+        <h2>What the deck covers</h2>
+        <table>
+          <thead>
+            <tr><th>Slides</th><th>Block</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>01–02</td><td>Title and contents</td></tr>
+            <tr><td>03–06</td><td>Abstract, problem, objectives, scope</td></tr>
+            <tr><td>07–09</td><td>Literature survey and research gap</td></tr>
+            <tr><td>10–16</td><td>Proposed system, architecture, use-case, class, sequence</td></tr>
+            <tr><td>17–19</td><td>Trust model, 19 tools, technology stack</td></tr>
+            <tr><td>20–23</td><td>Implementation status, definition of done, validation, metrics</td></tr>
+            <tr><td>24–26</td><td>Plan, risks, future scope</td></tr>
+            <tr><td>27–29</td><td>References and close</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="brand"><img src="/assets/mark.png" alt="" /> SynapseOS</div>
+      Siluveru Vashishta · Rudraksha Srinesh · Beernelli Vishnu · Guide: T. Lakshmi (MVSR Engineering College, Batch 15).<br />
+      <a href="/">synapseaios.web.app</a>
+    </div>
+  </footer>
+</body>
+</html>

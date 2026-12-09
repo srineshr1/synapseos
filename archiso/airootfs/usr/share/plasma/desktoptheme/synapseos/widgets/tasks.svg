@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 42 64" width="42" height="64">
+  <style id="current-color-scheme" type="text/css">
+    .ColorScheme-Text { color: #cad3f5; }
+    .ColorScheme-ButtonFocus { color: #c6a0f6; }
+    .ColorScheme-ButtonHover { color: #c6a0f6; }
+    .ColorScheme-NeutralText { color: #eed49f; }
+  </style>
+  <defs>
+    <rect id="corner" width="2" height="2"/>
+    <rect id="horizontal-edge" width="8" height="2"/>
+    <rect id="vertical-edge" width="2" height="8"/>
+    <rect id="tile" width="8" height="8"/>
+  </defs>
+
+  <g class="ColorScheme-Text" fill="currentColor" opacity=".08">
+    <use id="normal-topleft" xlink:href="#corner"/>
+    <use id="normal-top" x="2" xlink:href="#horizontal-edge"/>
+    <use id="normal-topright" x="10" xlink:href="#corner"/>
+    <use id="normal-left" y="2" xlink:href="#vertical-edge"/>
+    <use id="normal-center" x="2" y="2" xlink:href="#tile"/>
+    <use id="normal-right" x="10" y="2" xlink:href="#vertical-edge"/>
+    <use id="normal-bottomleft" y="10" xlink:href="#corner"/>
+    <use id="normal-bottom" x="2" y="10" xlink:href="#horizontal-edge"/>
+    <use id="normal-bottomright" x="10" y="10" xlink:href="#corner"/>
+  </g>
+  <g class="ColorScheme-ButtonFocus" fill="currentColor" transform="translate(0 14)">
+    <use id="focus-topleft" xlink:href="#corner"/>
+    <use id="focus-top" x="2" xlink:href="#horizontal-edge"/>
+    <use id="focus-topright" x="10" xlink:href="#corner"/>
+    <use id="focus-left" y="2" xlink:href="#vertical-edge"/>
+    <use id="focus-center" x="2" y="2" xlink:href="#tile" opacity=".24"/>
+    <use id="focus-right" x="10" y="2" xlink:href="#vertical-edge"/>
+    <use id="focus-bottomleft" y="10" xlink:href="#corner"/>
+    <use id="focus-bottom" x="2" y="10" xlink:href="#horizontal-edge"/>
+    <use id="focus-bottomright" x="10" y="10" xlink:href="#corner"/>
+  </g>
+  <g class="ColorScheme-ButtonHover" fill="currentColor" opacity=".65" transform="translate(0 28)">
+    <use id="hover-topleft" xlink:href="#corner"/>
+    <use id="hover-top" x="2" xlink:href="#horizontal-edge"/>
+    <use id="hover-topright" x="10" xlink:href="#corner"/>
+    <use id="hover-left" y="2" xlink:href="#vertical-edge"/>
+    <use id="hover-center" x="2" y="2" xlink:href="#tile" opacity=".24"/>
+    <use id="hover-right" x="10" y="2" xlink:href="#vertical-edge"/>
+    <use id="hover-bottomleft" y="10" xlink:href="#corner"/>
+    <use id="hover-bottom" x="2" y="10" xlink:href="#horizontal-edge"/>
+    <use id="hover-bottomright" x="10" y="10" xlink:href="#corner"/>
+  </g>
+  <g class="ColorScheme-NeutralText" fill="currentColor" transform="translate(14 0)">
+    <use id="attention-topleft" xlink:href="#corner"/>
+    <use id="attention-top" x="2" xlink:href="#horizontal-edge"/>
+    <use id="attention-topright" x="10" xlink:href="#corner"/>
+    <use id="attention-left" y="2" xlink:href="#vertical-edge"/>
+    <use id="attention-center" x="2" y="2" xlink:href="#tile" opacity=".24"/>
+    <use id="attention-right" x="10" y="2" xlink:href="#vertical-edge"/>
+    <use id="attention-bottomleft" y="10" xlink:href="#corner"/>
+    <use id="attention-bottom" x="2" y="10" xlink:href="#horizontal-edge"/>
+    <use id="attention-bottomright" x="10" y="10" xlink:href="#corner"/>
+  </g>
+  <g class="ColorScheme-Text" fill="currentColor" opacity=".04" transform="translate(14 14)">
+    <use id="minimized-topleft" xlink:href="#corner"/>
+    <use id="minimized-top" x="2" xlink:href="#horizontal-edge"/>
+    <use id="minimized-topright" x="10" xlink:href="#corner"/>
+    <use id="minimized-left" y="2" xlink:href="#vertical-edge"/>
+    <use id="minimized-center" x="2" y="2" xlink:href="#tile"/>
+    <use id="minimized-right" x="10" y="2" xlink:href="#vertical-edge"/>
+    <use id="minimized-bottomleft" y="10" xlink:href="#corner"/>
+    <use id="minimized-bottom" x="2" y="10" xlink:href="#horizontal-edge"/>
+    <use id="minimized-bottomright" x="10" y="10" xlink:href="#corner"/>
+  </g>
+  <g class="ColorScheme-ButtonFocus" fill="currentColor" opacity=".35" transform="translate(14 28)">
+    <use id="progress-topleft" xlink:href="#corner"/>
+    <use id="progress-top" x="2" xlink:href="#horizontal-edge"/>
+    <use id="progress-topright" x="10" xlink:href="#corner"/>
+    <use id="progress-left" y="2" xlink:href="#vertical-edge"/>
+    <use id="progress-center" x="2" y="2" xlink:href="#tile"/>
+    <use id="progress-right" x="10" y="2" xlink:href="#vertical-edge"/>
+    <use id="progress-bottomleft" y="10" xlink:href="#corner"/>
+    <use id="progress-bottom" x="2" y="10" xlink:href="#horizontal-edge"/>
+    <use id="progress-bottomright" x="10" y="10" xlink:href="#corner"/>
+  </g>
+
+  <g fill="#ff00ff">
+    <rect id="normal-hint-top-margin" x="28" width="1" height="6"/>
+    <rect id="normal-hint-bottom-margin" x="30" width="1" height="6"/>
+    <rect id="normal-hint-left-margin" x="28" y="8" width="6" height="1"/>
+    <rect id="normal-hint-right-margin" x="28" y="10" width="6" height="1"/>
+  </g>
+  <g class="ColorScheme-Text" fill="currentColor">
+    <path id="group-expander-bottom" d="M 0,50 L 6,50 L 3,46 Z"/>
+    <path id="group-expander-top" d="M 8,46 L 14,46 L 11,50 Z"/>
+    <path id="group-expander-left" d="M 16,45 L 16,51 L 20,48 Z"/>
+    <path id="group-expander-right" d="M 26,45 L 26,51 L 22,48 Z"/>
+  </g>
+</svg>

@@ -1,10 +1,10 @@
 [PlasmaViews][Panel 2]
-alignment=1
-floating=1
-panelLengthMode=2
-panelOpacity=2
+alignment=132
+floating=false
+panelLengthMode=1
+panelOpacity=1
 panelVisibility=0
 
 [PlasmaViews][Panel 2][Defaults]
-thickness=48
-panelOpacity=2
+thickness=46
+panelOpacity=1

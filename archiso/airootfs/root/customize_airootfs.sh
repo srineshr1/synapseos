@@ -44,26 +44,20 @@ systemctl enable NetworkManager.service
 # Generic live helpers kept from upstream
 systemctl enable pacman-init.service choose-mirror.service
 
+# Stable path for airootfs.sfs before Calamares (copytoram may drop bootmnt)
+systemctl enable synapseos-locate-rootfs.service
+
 # --- SSH agent ---------------------------------------------------------------
-# cosmic-session's /usr/bin/start-cosmic ends with
-#   systemctl --user import-environment XDG_SESSION_TYPE XDG_CURRENT_DESKTOP \
-#                                       DCONF_PROFILE SSH_AUTH_SOCK
-# and only sets SSH_AUTH_SOCK itself when /run/user/$UID/keyring exists, i.e.
-# when gnome-keyring-daemon was already started by PAM. It is not, so the
-# variable is unset and systemctl logs, at every single login,
+# systemctl --user import-environment logs
 #   Environment variable $SSH_AUTH_SOCK not set, ignoring.
-# Enabling gcr's agent for every user gives the session a real ssh-agent, and
-# /etc/profile.d/synapseos-ssh-agent.sh puts its socket in the environment so
-# the import has something to import.
+# when the socket is missing. Enable gcr's agent for every user; the
+# profile.d snippet exports the socket so the import has a value.
 systemctl --global enable gcr-ssh-agent.socket
 # OS MCP broker: starts with the graphical session for every user.
 systemctl --global enable synapse-core.service
 find /usr/lib/synapseos -type d -name '__pycache__' -exec rm -rf {} + 2>/dev/null || true
 
-# start-cosmic only looks for gcr/keyring SSH sockets when this directory
-# already exists, i.e. when pam_gnome_keyring ran at login. greetd's stock
-# PAM file does not include it (unlike GDM/SDDM). Optional, so a missing
-# module cannot block login.
+# Optional: a missing module must not block login.
 _add_gnome_keyring_pam() {
     local pam_file="$1"
     [[ -f "$pam_file" ]] || return 0
@@ -71,6 +65,7 @@ _add_gnome_keyring_pam() {
     printf '\nauth       optional     pam_gnome_keyring.so\nsession    optional     pam_gnome_keyring.so auto_start\n' >> "$pam_file"
 }
 _add_gnome_keyring_pam /etc/pam.d/login
+_add_gnome_keyring_pam /etc/pam.d/sddm
 _add_gnome_keyring_pam /etc/pam.d/greetd
 unset -f _add_gnome_keyring_pam
 
@@ -140,8 +135,13 @@ if [[ -f /usr/share/applications/org.kde.konsole.desktop ]]; then
         || printf '\nNoDisplay=true\n' >> /usr/share/applications/org.kde.konsole.desktop
 fi
 if [[ -f /usr/share/applications/kitty.desktop ]]; then
-    grep -q '^X-KDE-Shortcuts=' /usr/share/applications/kitty.desktop \
-        || printf '\nX-KDE-Shortcuts=Ctrl+Alt+T\n' >> /usr/share/applications/kitty.desktop
+    if grep -q '^X-KDE-Shortcuts=' /usr/share/applications/kitty.desktop; then
+        sed -i 's|^X-KDE-Shortcuts=.*|X-KDE-Shortcuts=Ctrl+Alt+T;Meta+Return|' \
+            /usr/share/applications/kitty.desktop
+    else
+        printf '\nX-KDE-Shortcuts=Ctrl+Alt+T;Meta+Return\n' \
+            >> /usr/share/applications/kitty.desktop
+    fi
 fi
 
 # Aether's desktop file is owned by the aether package. Overlaying it in
@@ -151,6 +151,11 @@ if [[ -f /usr/share/synapseos/aether/aether.desktop ]]; then
         /usr/share/applications/aether.desktop
 fi
 
+# kwin >= 6.8 owns /etc/xdg/kwinrulesrc; install our defaults after pacstrap.
+if [[ -f /etc/skel/.config/kwinrulesrc ]]; then
+    install -m 0644 /etc/skel/.config/kwinrulesrc /etc/xdg/kwinrulesrc
+fi
+
 # Bounce overlay for the stock scale effect. Cannot live under
 # /usr/share/kwin-wayland in the profile: kwin owns that path and
 # pacstrap refuses to overwrite it.
@@ -158,6 +163,12 @@ if [[ -f /usr/share/synapseos/kwin/scale-main.js ]]; then
     install -d /usr/share/kwin-wayland/effects/scale/contents/code
     install -m 0644 /usr/share/synapseos/kwin/scale-main.js \
         /usr/share/kwin-wayland/effects/scale/contents/code/main.js
+fi
+if [[ -d /usr/share/kwin/scripts/synapseostile ]]; then
+    install -d /usr/share/kwin-wayland/scripts
+    rm -rf /usr/share/kwin-wayland/scripts/synapseostile
+    cp -a /usr/share/kwin/scripts/synapseostile \
+        /usr/share/kwin-wayland/scripts/synapseostile
 fi
 if [[ -f /usr/share/synapseos/kwin/frost-main.js ]]; then
     install -d /usr/share/kwin-wayland/effects/synapseosfrost/contents/code

@@ -42,9 +42,6 @@ fetch_zip() {
 }
 
 fetch_zip \
-    "https://github.com/catppuccin/cursors/releases/download/v2.0.0/catppuccin-macchiato-mauve-cursors.zip" \
-    "$CACHE/cursors-macchiato-mauve"
-fetch_zip \
     "https://github.com/catppuccin/gtk/releases/download/v1.0.3/catppuccin-macchiato-mauve-standard+default.zip" \
     "$CACHE/gtk-macchiato-mauve"
 fetch_zip \
@@ -73,8 +70,7 @@ mkdir -p "$LNF_DST"
 cp -a "$CACHE/kde/Resources/LookAndFeel/Catppuccin-Macchiato-Global/." "$LNF_DST/"
 cp -a "$CACHE/kde/generated/look-and-feel/Modern/Catppuccin-Macchiato-Mauve/." "$LNF_DST/"
 
-# Keep Breeze chrome. Upstream LnF defaults select Aurorae; pin Breeze so
-# a look-and-feel apply does not swap the window decorations.
+# Use the SynapseOS Plasma style with Breeze decorations and cursors.
 _lnf_defaults="$LNF_DST/contents/defaults"
 if [[ -f "$_lnf_defaults" ]]; then
     sed -i \
@@ -82,15 +78,11 @@ if [[ -f "$_lnf_defaults" ]]; then
         -e 's|^theme=.*|theme=Breeze|' \
         -e 's|^BorderSize=.*|BorderSize=Normal|' \
         -e 's|^BorderSizeAuto=.*|BorderSizeAuto=false|' \
+        -e '/^\[kcminputrc\]\[Mouse\]$/,/^\[/s|^cursorTheme=.*|cursorTheme=breeze_cursors|' \
+        -e '/^\[plasmarc\]\[Theme\]$/,/^\[/s|^name=.*|name=synapseos|' \
         "$_lnf_defaults"
 fi
 unset _lnf_defaults
-
-# --- Cursors ----------------------------------------------------------------
-CUR_DST="$AIROOTFS/usr/share/icons/catppuccin-macchiato-mauve-cursors"
-rm -rf "$CUR_DST"
-mkdir -p "$CUR_DST"
-cp -a "$CACHE/cursors-macchiato-mauve/." "$CUR_DST/"
 
 # --- GTK --------------------------------------------------------------------
 # zip contains the standard theme plus -hdpi / -xhdpi siblings. Use the
@@ -117,6 +109,9 @@ SDDM_DST="$AIROOTFS/usr/share/sddm/themes/catppuccin-macchiato-mauve"
 rm -rf "$SDDM_DST"
 mkdir -p "$SDDM_DST"
 cp -a "$CACHE/sddm-macchiato-mauve/." "$SDDM_DST/"
+if [[ -f "$SDDM_DST/theme.conf" ]]; then
+    sed -i 's|^Font=.*|Font="JetBrainsMono Nerd Font"|' "$SDDM_DST/theme.conf"
+fi
 
 # Point SDDM at the SynapseOS wallpaper when we have one.
 if [[ -f "$AIROOTFS/usr/share/backgrounds/synapseos/desktop.png" ]]; then

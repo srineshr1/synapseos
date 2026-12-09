@@ -1,0 +1,139 @@
+- generic [active] [ref=e1]:
+  - group "Slide 1" [ref=e2]:
+    - heading "1 of 9" [level=1] [ref=e3]
+    - region "Slide 1" [ref=e4]:
+      - generic [ref=e5]:
+        - paragraph [ref=e6]: "Project Title: AI based OS"
+        - paragraph [ref=e7]
+        - paragraph [ref=e8]: "Batch-ID: 15"
+        - paragraph [ref=e9]
+        - paragraph [ref=e10]: "Student Team Members:"
+        - list [ref=e11]:
+          - listitem [ref=e12]: Siluveru Vashishta , 2451-23-751-010
+          - listitem [ref=e13]: Rudraksha Srinesh , 2451-23-751-020
+          - listitem [ref=e14]: Beernelli Vishnu, 2451-23-751-021
+        - paragraph [ref=e15]
+        - paragraph [ref=e16]: "Guide: T.Lakshmi, Assistant Professor,Dept. of CSE, MVSREC"
+        - paragraph [ref=e17]
+        - paragraph [ref=e18]
+        - paragraph [ref=e19]
+      - img "Picture" [ref=e20]
+  - group "Slide 2" [ref=e21]:
+    - heading "2 of 9" [level=1] [ref=e22]
+    - region "Slide 2" [ref=e23]:
+      - generic [ref=e24]:
+        - paragraph [ref=e25]: "Project Title: Synapse"
+        - paragraph [ref=e26]
+        - paragraph [ref=e27]: "Batch-ID: 15"
+        - paragraph [ref=e28]
+        - paragraph [ref=e29]: "Student Team Members:"
+        - list [ref=e30]:
+          - listitem [ref=e31]: Siluveru Vashishta , 2451-23-751-010
+          - listitem [ref=e32]: Rudraksha Srinesh , 2451-23-751-020
+          - listitem [ref=e33]: Beernelli Vishnu, 2451-23-751-021
+        - paragraph [ref=e34]
+        - paragraph [ref=e35]: "Guide: T.Lakshmi, Assistant Professor,Dept. of CSE, MVSREC"
+        - paragraph [ref=e36]
+        - paragraph [ref=e37]
+        - paragraph [ref=e38]
+      - img "Picture" [ref=e39]
+  - group "Slide 3" [ref=e40]:
+    - heading "3 of 9" [level=1] [ref=e41]
+    - region "Slide 3" [ref=e42]:
+      - generic [ref=e43]:
+        - paragraph [ref=e44]: Problem Statement:-
+        - paragraph [ref=e45]
+        - paragraph [ref=e46]: Project Scope:-
+        - paragraph [ref=e47]
+        - paragraph [ref=e48]: Project Objectives:-
+        - paragraph [ref=e49]
+        - paragraph [ref=e50]
+        - paragraph [ref=e51]
+        - paragraph [ref=e52]: AI assistants today live in a browser tab - they cannot see the session (windows, apps, processes) and cannot act on it.
+        - paragraph [ref=e53]: Every task starts by copying and pasting context the machine already has; the OS exposes rich state (/proc, D-Bus, window manager) that no reasoning layer consumes.
+        - paragraph [ref=e54]: No assistant can close a runaway process draining the battery, even when it can name it.
+        - paragraph [ref=e55]: "Bolt-on integrations rot: per-app plugins duplicate auth, permissions and memory, and nothing composes across them."
+        - paragraph [ref=e56]
+        - paragraph [ref=e57]: An Arch Linux based distribution (bootable ISO) with a Plasma 6 desktop, built with archiso.
+        - paragraph [ref=e58]: "A system assistant (synapse-core) as a first-class OS service: it sees the session and acts through typed, capability-gated tools the user approves."
+        - paragraph [ref=e59]: One-click Calamares installer; preinstalled dev toolchains (C/C++, Java, Go, Rust, Python, JS/TS), editors and AI agents (claude, codex, opencode).
+        - paragraph [ref=e60]: An OS MCP server (synapseos-mcp) exposing the same tools to coding agents.
+        - paragraph [ref=e61]: "Out of scope: not a Linux kernel, not a multi-agent runtime; cloud models are used only on opt-in."
+        - paragraph [ref=e62]
+        - paragraph [ref=e63]: Make the assistant a system service, not a tab.
+        - paragraph [ref=e64]: "Let it perceive the machine: windows, apps, processes, battery, thermals."
+        - paragraph [ref=e65]: "Let it act safely: launch, focus and close apps; throttle or kill runaway processes - deny by default, confirm destructive actions."
+        - paragraph [ref=e66]: "Keep it local-first: on-device inference by default, Ctrl+Alt+S kill switch, append-only audit log."
+        - paragraph [ref=e67]: Deliver a bootable ISO that a stranger can install in ten minutes.
+        - paragraph [ref=e68]
+  - group "Slide 4" [ref=e69]:
+    - heading "4 of 9" [level=1] [ref=e70]
+    - region "Slide 4" [ref=e71]:
+      - generic [ref=e72]:
+        - paragraph [ref=e73]: Objectives
+        - paragraph [ref=e74]: "Perceive the machine: continuously observe windows, apps, processes, battery and thermals from OS-level sources."
+        - paragraph [ref=e75]: Act through typed, capability-gated tools - launch, focus, close, throttle, kill, notify, open files.
+        - paragraph [ref=e76]: "Stay safe: deny-by-default policy, confirm before destructive actions, protected processes (PID 1, KWin, session), Ctrl+Alt+S pause."
+        - paragraph [ref=e77]: "Stay local-first: routine triage on-device; cloud models only on explicit opt-in."
+        - paragraph [ref=e78]: "Stay transparent: append-only audit log of every action, readable by the user."
+        - paragraph [ref=e79]: Ship as a bootable Arch ISO with a one-click Calamares installer, preinstalled toolchains and AI agents.
+        - paragraph [ref=e80]: Extend via an OS MCP server so claude, codex and opencode can drive the same tools.
+        - paragraph [ref=e81]
+  - group "Slide 5" [ref=e82]:
+    - heading "5 of 9" [level=1] [ref=e83]
+    - region "Slide 5" [ref=e84]:
+      - generic [ref=e85]:
+        - paragraph [ref=e86]: References
+        - paragraph [ref=e87]:
+          - text: Arch Linux & archiso -
+          - link "https://wiki.archlinux.org/title/archiso" [ref=e88] [cursor=pointer]:
+            - /url: https://www.google.com/url?q=https://wiki.archlinux.org/title/archiso&sa=D&source=editors&ust=1787165687164241&usg=AOvVaw25cKRlUsblxoUxy_4yXnRU
+        - paragraph [ref=e89]:
+          - text: Calamares installer -
+          - link "https://calamares.io" [ref=e90] [cursor=pointer]:
+            - /url: https://www.google.com/url?q=https://calamares.io&sa=D&source=editors&ust=1787165687166508&usg=AOvVaw1Slx2emzj66DHmASsllJxD
+        - paragraph [ref=e91]:
+          - text: KDE Plasma 6 -
+          - link "https://kde.org/plasma-desktop" [ref=e92] [cursor=pointer]:
+            - /url: https://www.google.com/url?q=https://kde.org/plasma-desktop&sa=D&source=editors&ust=1787165687168795&usg=AOvVaw3RRLo10xL_UVi4ZAA0Kft1
+        - paragraph [ref=e93]:
+          - text: Catppuccin Macchiato theme -
+          - link "https://catppuccin.com" [ref=e94] [cursor=pointer]:
+            - /url: https://www.google.com/url?q=https://catppuccin.com&sa=D&source=editors&ust=1787165687170944&usg=AOvVaw2myai81ytxzeLL65mPCB7p
+        - paragraph [ref=e95]:
+          - text: Systemd user services -
+          - link "https://systemd.io" [ref=e96] [cursor=pointer]:
+            - /url: https://www.google.com/url?q=https://systemd.io&sa=D&source=editors&ust=1787165687173065&usg=AOvVaw2-leh6ZJvne8fCVNKLu1jl
+        - paragraph [ref=e97]:
+          - text: AIOS agent runtime (for contrast) -
+          - link "https://github.com/agiresearch/AIOS" [ref=e98] [cursor=pointer]:
+            - /url: https://www.google.com/url?q=https://github.com/agiresearch/AIOS&sa=D&source=editors&ust=1787165687175157&usg=AOvVaw3uQotnT-BlsuSFWDa6K2TE
+        - paragraph [ref=e99]: "Local inference: Ollama / llama.cpp"
+        - paragraph [ref=e100]: "Coding agents: Claude Code, OpenAI Codex CLI, opencode"
+        - paragraph [ref=e101]
+  - group "Slide 6" [ref=e102]:
+    - heading "6 of 9" [level=1] [ref=e103]
+    - region "Slide 6" [ref=e104]:
+      - generic [ref=e105]:
+        - paragraph [ref=e106]: System Architecture
+        - paragraph [ref=e107]: "Five layers, one loop - perceive, reason, act:"
+        - paragraph [ref=e108]: "Interaction: Super+S overlay, CLI (synapsectl), MCP"
+        - paragraph [ref=e109]: "Synapse Core: planner, policy engine, tool broker, memory"
+        - paragraph [ref=e110]: "Perception: process table, window & app state, system signals"
+        - paragraph [ref=e111]: "Action: typed tools - launch, focus, close, throttle, kill"
+        - paragraph [ref=e112]: "Substrate: Arch Linux, systemd, D-Bus, Wayland, Plasma 6"
+        - paragraph [ref=e113]
+  - group "Slide 7" [ref=e114]:
+    - heading "7 of 9" [level=1] [ref=e115]
+    - region "Slide 7" [ref=e116]:
+      - paragraph [ref=e118]: Usecase diagram
+  - group "Slide 8" [ref=e119]:
+    - heading "8 of 9" [level=1] [ref=e120]
+    - region "Slide 8" [ref=e121]:
+      - generic [ref=e122]:
+        - paragraph [ref=e123]: Class Diagram
+        - paragraph [ref=e124]
+  - group "Slide 9" [ref=e125]:
+    - heading "9 of 9" [level=1] [ref=e126]
+    - region "Slide 9" [ref=e127]:
+      - paragraph [ref=e129]: Deployed Link

@@ -7,5 +7,5 @@ ModuleName=script
 ImageDir=/usr/share/plymouth/themes/synapseos
 ScriptFile=/usr/share/plymouth/themes/synapseos/synapseos.script
 ConsoleLogBackgroundColor=0x181926
-MonospaceFont=Cantarell 11
-Font=Cantarell 11
+MonospaceFont=JetBrainsMono Nerd Font Mono 11
+Font=JetBrainsMono Nerd Font 11
