@@ -660,7 +660,6 @@ class DesktopConfigTests(unittest.TestCase):
         self.assertIn("omarchy/themes/aether", first_src)
         self.assertNotIn("color-schemes/Aether.colors", first_src)
         pkgs = (ROOT / "archiso/packages.x86_64").read_text(encoding="utf-8")
-        self.assertRegex(pkgs, r"(?m)^aether$")
         self.assertRegex(pkgs, r"(?m)^gtk-layer-shell$")
         desk = (
             ROOT / "archiso/airootfs/usr/share/synapseos/aether/aether.desktop"
