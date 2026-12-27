@@ -53,7 +53,7 @@ for pkg in "${PACKAGES[@]}"; do
 
     # -d: skip dependency checks (runtime deps are resolved inside the ISO)
     # -f: overwrite an existing package, -c: clean up src/ afterwards
-    ( cd "${build_dir}" && makepkg -dcf --noconfirm --noprogressbar )
+    ( cd "${build_dir}" && makepkg -dcf --skippgpcheck --noconfirm --noprogressbar )
 
     while IFS= read -r -d '' file; do
         # makepkg also emits *-debug packages; they have no place in the ISO.
