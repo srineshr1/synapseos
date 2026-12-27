@@ -1,0 +1,133 @@
+name: Build SynapseOS ISO
+
+'on':
+  push:
+    branches: [polish-astra, desktop-appearance, main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-iso-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --privileged
+      # The Arch container shares runner storage but has its own /usr and /opt.
+      volumes:
+        - /usr/share/dotnet:/host/dotnet
+        - /usr/local/lib/android:/host/android
+        - /opt/ghc:/host/ghc
+        - /opt/hostedtoolcache:/host/toolcache
+    steps:
+      - name: Reclaim hosted runner disk space
+        run: |
+          df -h .
+          for dir in /host/{dotnet,android,ghc,toolcache}; do
+            find "$dir" -xdev -mindepth 1 -delete
+          done
+          df -h .
+
+      # Install Git before checkout so the action can use a native checkout.
+      - name: Install Arch ISO and package build dependencies
+        run: |
+          pacman-key --init
+          pacman-key --populate archlinux
+          pacman -Syu --noconfirm --needed \
+            base-devel git archiso arch-install-scripts grub dosfstools mtools \
+            squashfs-tools libisoburn erofs-utils python zstd sudo rsync github-cli \
+            boost cmake extra-cmake-modules ninja qt6-tools qt6-translations libglvnd \
+            kcoreaddons kcrash kpmcore libpwquality qt6-declarative qt6-svg yaml-cpp \
+            kio knotifications kglobalaccel kcmutils libepoxy kwin pyside6
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build local packages as an unprivileged user
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          useradd -m builder
+          mkdir -p archiso/repo
+          chown -R builder archiso/repo packaging
+          # The default set includes kwin-effects-better-blur-dx.
+          sudo -Hu builder CMAKE_BUILD_PARALLEL_LEVEL=2 ./tools/build-aur.sh
+          sudo -Hu builder CMAKE_BUILD_PARALLEL_LEVEL=2 ./tools/build-aur.sh calamares
+
+      - run: python3 tools/check-packages.py
+      - run: python3 -m unittest discover -s tests
+
+      - name: Check remaining space and build ISO
+        run: |
+          rm -rf /home/builder/.cache/synapseos-aur
+          # The usual ~14 GB free is insufficient. Budget 30 GiB after setup
+          # for ~12 GB installed, package downloads, squashfs and the final
+          # ~5 GB ISO. mkarchiso -r removes work files before release staging.
+          df -h .
+          # Warn rather than abort: standard public-repo runners report ~14 GB,
+          # and the real requirement depends on package caches. Let mkarchiso
+          # itself fail with its own error if space runs out.
+          if (( $(df -B1 --output=avail . | tail -1) < 30 * 1024**3 )); then
+            echo "::warning::Less than 30 GiB available for mkarchiso; build may run out of disk"
+          fi
+          ./build.sh
+
+      - name: Verify ISO name and calculate SHA-256
+        working-directory: out
+        run: |
+          shopt -s nullglob
+          images=(*.iso)
+          [[ ${#images[@]} == 1 ]]
+          iso=${images[0]}
+          if [[ $iso != synapseos-*-x86_64.iso ]]; then
+            declare -A file_permissions
+            source ../archiso/profiledef.sh
+            iso="synapseos-$iso_version-x86_64.iso"
+            mv -- "${images[0]}" "$iso"
+          fi
+          sha256sum "$iso" > "$iso.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synapseos-${{ github.sha }}
+          path: |
+            out/*.iso
+            out/*.iso.sha256
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+      - name: Publish ISO prerelease
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/polish-astra')
+        working-directory: out
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="iso-${GITHUB_REF_NAME//\//-}-${GITHUB_SHA:0:8}"
+          images=(*.iso)
+          iso=${images[0]}
+          assets=("$iso")
+          # GitHub requires each release asset to be strictly below 2 GiB.
+          if (( $(stat -c %s "$iso") >= 2 * 1024**3 )); then
+            split -b 1900M -d "$iso" "$iso.part"
+            assets=("$iso".part*)
+            printf 'Download all parts and the checksum, then run:\n\n    cat %s.part* > %s\n' "$iso" "$iso" > notes.md
+          else
+            printf 'Download the ISO and checksum, then run:\n\n' > notes.md
+          fi
+          printf '    sha256sum -c %s.sha256\n' "$iso" >> notes.md
+          if gh release view "$tag" >/dev/null; then
+            gh release delete "$tag" --yes --cleanup-tag
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease \
+            --title "SynapseOS $tag" --notes-file notes.md "${assets[@]}" "$iso.sha256"

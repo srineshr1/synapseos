@@ -233,13 +233,7 @@ python3 tools/check-packages.py
 Measured with that tool, the toolchains, editors, browsers and agents take the
 root filesystem from **5.6 GB to 12.2 GB** (140 -> 209 requested packages, 755
 -> 969 with dependencies), so expect an ISO around 5 GB and a much longer
-squashfs step. `profiledef.sh` compresses with `xz`, which is by far the slowest
-part of the build; for faster iteration at the cost of ~20% ISO size, switch it
-to:
-
-```bash
-airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '19' '-b' '1M')
-```
+squashfs step. The profile uses zstd level 19 with 1 MiB blocks to speed up builds.
 
 ### Build host requirements
 
