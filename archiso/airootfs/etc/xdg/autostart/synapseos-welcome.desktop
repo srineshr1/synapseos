@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to SynapseOS
+Exec=/usr/bin/synapseos-overlay --welcome
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2
+StartupNotify=false
+NoDisplay=true

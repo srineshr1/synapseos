@@ -5,8 +5,7 @@ Covers Calamares art, the installer icon, the live and installed GRUB
 themes, the syslinux splash, Plymouth / SDDM / KSplash assets, and the
 desktop wallpaper.
 
-Boot, splash and login stay a solid Macchiato field plus one mark — no
-nebula, no credits. Atmosphere is only the desktop-wallpaper fallback.
+Boot and splash use a solid Macchiato field. Login shares the desktop wallpaper.
 
 Usage:  python3 tools/gen-branding.py
 Requires: python-pillow
@@ -453,19 +452,27 @@ def banner(path: Path, size=(520, 64)) -> None:
 
 
 def desktop_wallpaper(path: Path, size=(1920, 1080)) -> None:
-    """Prefer the photographic source; fall back to the nebula."""
-    src = SOURCE / "desktop.jpg"
-    if src.exists():
-        img = Image.open(src).convert("RGB")
-        img = img.resize(size, Image.Resampling.LANCZOS)
-        img.save(path, optimize=True, quality=92)
-        return
-    img = atmosphere(size, variant="desktop", seed=7).convert("RGBA")
-    mark = geometric_s(int(size[1] * 0.28), fg=(MARK_GLOW, MARK_DEEP))
-    ghost = mark.copy()
-    ghost.putalpha(ghost.split()[-1].point(lambda a: int(a * 0.16)))
-    paste_center(img, ghost, size[0] * 0.78, size[1] * 0.62)
-    img.convert("RGB").save(path, optimize=True)
+    """Sweep two soft bands of light across a Macchiato field."""
+    img = Image.new("RGB", (480, 270))
+    pixels = []
+    for row in range(270):
+        y = row / 270
+        for col in range(480):
+            x = col / 480
+            ridge = y - 0.54 - 0.19 * math.cos(4.5 * x)
+            violet = math.exp(-8 * (x - .78)**2 - 13 * ridge**2)
+            blue = math.exp(-7 * (x - .18)**2 - 17 * (ridge + .24)**2)
+            pixels.append(tuple(round(a + b*y + c*violet + d*blue)
+                                for a, b, c, d in ((24, 9, 55, 11), (25, 10, 32, 32),
+                                                   (38, 17, 79, 58))))
+    img.putdata(pixels)
+    img = img.resize(size, Image.Resampling.BICUBIC)
+    mark = geometric_s(int(size[1] * .13), fg=(MARK_GLOW, MARK))
+    mark.putalpha(mark.getchannel("A").point(lambda a: int(a * .34)))
+    paste_center(img, mark, size[0] / 2, size[1] / 2)
+    img.save(path, optimize=True)
+    img.save(SOURCE / "desktop.jpg", quality=95)
+    img.filter(ImageFilter.GaussianBlur(32)).save(path.with_name("desktop-frost.jpg"), quality=94)
 
 
 def slide(path: Path, heading: str, body: str, size=(1280, 720)) -> None:

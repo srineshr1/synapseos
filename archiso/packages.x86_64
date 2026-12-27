@@ -184,13 +184,14 @@ noto-fonts-emoji
 inter-font
 ttf-jetbrains-mono-nerd
 # Wallpaper-driven theme. Aether writes GTK + our Plasma color scheme hook.
-aether
 webkit2gtk-4.1
 gtk3
 gtk-layer-shell
 pipewire
 pipewire-pulse
 wireplumber
+brightnessctl
+polkit
 
 # ---- Installer ----
 calamares

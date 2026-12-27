@@ -5,19 +5,25 @@ from __future__ import annotations
 import io
 import json
 import os
+import runpy
+import socket
 import stat
+import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 LIB = ROOT / "archiso/airootfs/usr/lib/synapseos"
-import sys
 
 sys.path.insert(0, str(LIB))
 
-from synapseos.config import Config, _dump, load, save  # noqa: E402
+from synapseos import ctl  # noqa: E402
+from synapseos.config import Config, ModelConfig, _dump, load, save  # noqa: E402
 from synapseos.mcp import read_message, write_message  # noqa: E402
 from synapseos.perception.apps import DesktopApp, match_app, parse_desktop_file  # noqa: E402
 from synapseos.perception.proc import (  # noqa: E402
@@ -29,9 +35,20 @@ from synapseos.perception.proc import (  # noqa: E402
     read_process,
 )
 from synapseos.perception.store import Sampler  # noqa: E402
+from synapseos.planner import PlannerError, transcribe  # noqa: E402
 from synapseos.policy import Policy, is_protected  # noqa: E402
-from synapseos.server import Core  # noqa: E402
+from synapseos.server import Core, client_loop  # noqa: E402
 from synapseos.tools import ToolBroker, ToolError  # noqa: E402
+
+
+def setUpModule():
+    tmp = tempfile.TemporaryDirectory()
+    unittest.addModuleCleanup(tmp.cleanup)
+    env = patch.dict(os.environ, {"XDG_CONFIG_HOME": tmp.name, "XDG_DATA_HOME": tmp.name})
+    env.start()
+    unittest.addModuleCleanup(env.stop)
+    for key in ("XAI_API_KEY", "OPENAI_API_KEY", "OPENROUTER_API_KEY", "SYNAPSEOS_API_KEY"):
+        os.environ.pop(key, None)
 
 
 def _write_proc(root: Path, pid: int, *, comm: str, ppid: int = 1, utime: int = 10,
@@ -259,10 +276,227 @@ class McpTests(unittest.TestCase):
 
     def test_sudo_blocked(self) -> None:
         core = Core(Config(), procfs="/proc", db_path=None)
-        # skip consent so we hit the blocklist
         result = core.tools.call("shell_run", {"argv": ["sudo", "id"], "_confirmed": True})
         self.assertFalse(result["ok"])
         self.assertIn("sudo", result["error"])
+
+
+
+def stream(*events):
+    return io.BytesIO(b"".join(b"data: " + json.dumps(e).encode() + b"\n\n" for e in events))
+
+
+class CoreSecurityTests(unittest.TestCase):
+    def setUp(self):
+        self.core = Core(Config())
+        self.core.policy.mode = "assist"
+
+    def rpc(self, method, **params):
+        return self.core.handle({"id": 1, "method": method, "params": params}, lambda msg: None)["result"]
+
+    @patch("synapseos.tools.os.kill")
+    @patch("synapseos.tools.subprocess.run")
+    def test_confirmation_cannot_be_forged(self, run, kill):
+        with patch.object(self.core.sampler, "process", return_value=SimpleNamespace(
+                pid=9999, comm="sleep", exe="/bin/sleep")):
+            for name, args in [("shell_run", {"argv": ["id"]}), ("proc_kill", {"pid": 9999})]:
+                args.update(_confirmed=True, confirmed=True, skip_consent=True)
+                for result in (self.core.tools.call(name, args),
+                               self.rpc("tools/call", name=name, arguments=args)["structuredContent"]):
+                    self.assertEqual(result["status"], "needs_consent")
+                    pending = self.core.policy.pending[result["consent_id"]]
+                    self.assertNotIn("_confirmed", pending.arguments)
+        run.assert_not_called()
+        kill.assert_not_called()
+
+    def test_wrapped_escalation(self):
+        commands = [[wrapper, "/usr/bin/sudo", "id"]
+                    for wrapper in ("env", "nice", "nohup", "timeout", "xargs", "setsid")]
+        commands += [[shell, "-lc", "true; /bin/doas id"] for shell in ("bash", "sh", "zsh", "fish", "dash")]
+        commands += [["su", "-"], ["machinectl", "shell"], ["systemd-run", "--uid=0", "id"],
+                     ["/usr/bin/pkexec", "id"], ["run0"], ["sh", "-c", "s'u'do id"]]
+        for argv in commands:
+            with self.subTest(argv=argv):
+                self.assertIn("not allowed", self.core.tools.call("shell_run", {"argv": argv})["error"])
+
+    @patch("synapseos.tools.subprocess.run")
+    def test_control_policy_and_approval(self, run):
+        run.return_value = SimpleNamespace(returncode=0, stdout="ok")
+        for name, args in [("wifi", {"action": "status"}), ("volume", {"action": "mute"}),
+                           ("brightness", {"action": "set", "percent": 40}),
+                           ("pkg_install", {"packages": ["git"]}), ("sleep", {})]:
+            self.core.policy.mode = "observe"
+            self.assertEqual(self.core.tools.call(name, args)["reason"], "observe")
+            self.core.policy.mode = "assist"
+            result = self.core.tools.call(name, args)
+            self.assertEqual(result["status"], "needs_consent")
+            self.core.policy.paused = True
+            blocked = self.rpc("synapse/consent", id=result["consent_id"], decision="allow")
+            self.assertEqual(blocked["executed"]["reason"], "paused")
+            self.core.policy.paused = False
+        run.assert_not_called()
+        self.core.policy.mode = "act"
+        for name, args in [("sleep", {}), ("pkg_install", {"packages": ["git"]})]:
+            cid = self.core.tools.call(name, args)["consent_id"]
+            self.assertTrue(self.rpc("synapse/consent", id=cid, decision="allow", remember=True)["executed"]["ok"])
+            self.assertEqual(self.core.tools.call(name, args)["status"], "needs_consent")
+            self.assertEqual(self.rpc("synapse/consent", id=cid, decision="allow")["status"], "error")
+        self.assertEqual(run.call_count, 2)
+        self.assertEqual(run.call_args.args[0][-2:], ["pkg_install", "git"])
+
+    def test_control_validation(self):
+        for packages in ([], ["--config"], ["/tmp/pkg"], ["a;b"], ["a b"], "foo", ["a\n"]):
+            self.assertIn("error", self.core.tools.call("pkg_install", {"packages": packages}))
+        for percent in (True, -1, 101, "30"):
+            self.assertIn("error", self.core.tools.call("volume", {"action": "set", "percent": percent}))
+
+    @patch("synapseos.planner.urllib.request.urlopen")
+    def test_chat_stream_history_and_reset(self, urlopen):
+        self.core.cfg.model = ModelConfig("ollama")
+        def answer():
+            return stream({"choices": [{"delta": {"content": "one"}}]},
+                          {"choices": [{"delta": {"content": " two"}, "finish_reason": "stop"}]})
+        urlopen.side_effect = [answer() for _ in range(4)]
+        events = []
+        for session in ("a", "a", "b", "a"):
+            self.core.handle({"id": 1, "method": "synapse/ask",
+                              "params": {"text": "hello", "conversation_id": session}}, events.append)
+            if session == "b":
+                self.rpc("synapse/new_conversation", conversation_id="a")
+        self.assertEqual([e["params"]["delta"] for e in events[:2]], ["one", " two"])
+        requests = [json.loads(c.args[0].data) for c in urlopen.call_args_list]
+        self.assertEqual([len(r["messages"]) for r in requests], [2, 4, 2, 2])
+        self.assertTrue(requests[0]["stream"])
+        self.assertEqual(requests[1]["messages"][2]["content"], "one two")
+
+    @patch("synapseos.planner.urllib.request.urlopen")
+    @patch("synapseos.tools.subprocess.run")
+    def test_streamed_call_resumes_once(self, run, urlopen):
+        self.core.cfg.model = ModelConfig("openai", api_key="test")
+        run.return_value = SimpleNamespace(stdout="ok", stderr="", returncode=0)
+        first = {"index": 0, "id": "call-1", "function": {"name": "shell_run", "arguments": '{"argv":'}}
+        last = {"index": 0, "function": {"arguments": '["id"],"_confirmed":true}'}}
+        urlopen.side_effect = [
+            stream({"choices": [{"delta": {"tool_calls": [first]}}]},
+                   {"choices": [{"delta": {"tool_calls": [last]}, "finish_reason": "tool_calls"}]}),
+            stream({"choices": [{"delta": {"content": "done"}, "finish_reason": "stop"}]})]
+        result = self.rpc("synapse/ask", text="run id")
+        run.assert_not_called()
+        result = self.rpc("synapse/consent", id=result["consent_id"], decision="allow")
+        self.assertEqual(result["text"], "done")
+        run.assert_called_once()
+        messages = json.loads(urlopen.call_args.args[0].data)["messages"]
+        self.assertEqual(messages[-1]["tool_call_id"], "call-1")
+
+    @patch("synapseos.planner.urllib.request.urlopen")
+    def test_xai_stream_and_tool_loop(self, urlopen):
+        self.core.cfg.model.api_key = "test"
+        call = {"type": "function_call", "name": "policy_status", "arguments": "{}", "call_id": "abc"}
+        urlopen.side_effect = [
+            stream({"type": "response.completed", "response": {"id": "r1", "output": [call]}}),
+            stream({"type": "response.output_text.delta", "delta": "assist"},
+                   {"type": "response.completed", "response": {"id": "r2", "output": []}})]
+        self.assertEqual(self.rpc("synapse/ask", text="mode?")["text"], "assist")
+        self.assertEqual(json.loads(urlopen.call_args.args[0].data)["previous_response_id"], "r1")
+
+    @patch("synapseos.planner.urllib.request.urlopen")
+    def test_voice_fallback(self, urlopen):
+        cfg = Config(model=ModelConfig("ollama"))
+        with self.assertRaises(PlannerError):
+            transcribe(cfg, b"wav")
+        urlopen.return_value = io.BytesIO(b'{"text":"hello"}')
+        with patch.dict(os.environ, OPENAI_API_KEY="key"):
+            self.assertEqual(transcribe(cfg, b"wav"), "hello")
+        self.assertEqual(urlopen.call_args.args[0].full_url, "https://api.openai.com/v1/audio/transcriptions")
+
+    def test_private_quota_and_undo(self):
+        proc = SimpleNamespace(uid=os.getuid(), pid=9999, start_ticks=1, comm="sleep",
+                               exe="/bin/sleep", cgroup="/session/shared")
+        with tempfile.TemporaryDirectory() as tmp, patch("synapseos.throttle.ROOT", Path(tmp)), \
+                patch("synapseos.throttle.read_process", return_value=proc), \
+                patch.object(self.core.sampler, "process", return_value=proc):
+            parent = Path(tmp) / "session"
+            shared = parent / "shared"
+            shared.mkdir(parents=True)
+            (parent / "cgroup.subtree_control").write_text("cpu")
+            self.core.policy.mode = "act"
+            group = Path(self.core.tools.call("proc_throttle", {"pid": 9999})["cgroup"])
+            self.assertEqual((group / "cpu.max").read_text(), "25000 100000\n")
+            self.assertFalse((shared / "cpu.max").exists())
+            proc.cgroup = "/" + str(group.relative_to(tmp))
+            self.assertTrue(self.core.tools.call("proc_unthrottle", {"pid": 9999})["ok"])
+            self.assertEqual((shared / "cgroup.procs").read_text(), "9999\n")
+
+    def test_cli_consent_tty_only(self):
+        pending = {"status": "needs_consent", "summary": "Mute audio", "consent_id": "123"}
+        for tty in (False, True):
+            cli = Mock()
+            cli.call.side_effect = [pending, {"status": "done", "text": "Muted"}]
+            args = SimpleNamespace(cmd="ask", text=["mute"], conversation="cli")
+            with patch("sys.stdin.isatty", return_value=tty), patch("builtins.input", return_value="r"), \
+                    patch("sys.stdout", new_callable=io.StringIO) as out:
+                self.assertEqual(ctl._dispatch(cli, args), 0)
+            if tty:
+                self.assertEqual(cli.call.call_args.args, ("synapse/consent", {
+                    "id": "123", "decision": "allow", "remember": True}))
+                self.assertIn("Muted", out.getvalue())
+            else:
+                cli.call.assert_called_once()
+                self.assertIn("consent_id=123", out.getvalue())
+
+    def test_helper_only_executes_named_packages(self):
+        helper = str(LIB / "synapseos-system-helper")
+        with patch("os.execve") as execute, patch("os.chdir"):
+            for args in (["shell", "id"], ["pkg_install", "--help"], ["pkg_install", "/tmp/foo"],
+                         ["pkg_install", "a;id"], ["pkg_install"]):
+                with patch.object(sys, "argv", [helper, *args]), self.assertRaises(SystemExit):
+                    runpy.run_path(helper)
+            execute.assert_not_called()
+            with patch.object(sys, "argv", [helper, "pkg_install", "git", "python-requests"]):
+                runpy.run_path(helper)
+            path, argv, env = execute.call_args.args
+            self.assertEqual(path, "/usr/bin/pacman")
+            self.assertEqual(argv[-3:], ["--", "git", "python-requests"])
+            self.assertEqual(env["PATH"], "/usr/bin")
+
+    def test_live_socket_events_precede_reply(self):
+        client, server = socket.socketpair()
+        client.settimeout(3)
+        release = threading.Event()
+        def handle(req, emit, session):
+            emit({"method": "synapse/event", "params": {"type": "text", "delta": "hi"}})
+            release.wait(5)
+            return {"id": req["id"], "result": "done"}
+        with patch.object(self.core, "handle", side_effect=handle), client, client.makefile("rwb") as fp:
+            worker = threading.Thread(target=client_loop, args=(self.core, server), daemon=True)
+            worker.start()
+            try:
+                write_message(fp, {"id": 1, "method": "synapse/ask"}, framed=False)
+                self.assertEqual(read_message(fp)["params"]["delta"], "hi")
+                release.set()
+                self.assertEqual(read_message(fp)["result"], "done")
+            finally:
+                release.set()
+                client.shutdown(socket.SHUT_RDWR)
+                worker.join(3)
+            self.assertFalse(worker.is_alive())
+
+    def test_configure_ollama_without_key(self):
+        status = self.rpc("synapse/set_key", provider="ollama", model="example")
+        self.assertEqual(status["provider"], "ollama")
+        self.assertEqual(status["model"], "example")
+        self.assertTrue(status["ready"])
+        self.assertFalse(status["has_key"])
+
+    def test_provider_config_and_default(self):
+        self.assertEqual(Config().policy.mode, "observe")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "config.toml"
+            path.write_text('[model]\nprovider="openrouter"\n')
+            cfg = load(path)
+            self.assertEqual(cfg.model.base_url, "https://openrouter.ai/api/v1")
+            with patch.dict(os.environ, XAI_API_KEY="wrong", OPENROUTER_API_KEY="right"):
+                self.assertEqual(cfg.api_key(), "right")
 
 
 class ConfigTests(unittest.TestCase):
@@ -311,7 +545,7 @@ class DesktopConfigTests(unittest.TestCase):
         kde = (ROOT / "archiso/airootfs/etc/skel/.config/kdeglobals").read_text(
             encoding="utf-8"
         )
-        self.assertIn("JetBrainsMono Nerd Font Propo", kde)
+        self.assertIn("font=JetBrainsMono Nerd Font,", kde)
         self.assertIn("JetBrainsMono Nerd Font Mono", kde)
         self.assertNotIn("JetBrainsMono NFP,", kde)
         profile = (
@@ -426,7 +660,6 @@ class DesktopConfigTests(unittest.TestCase):
         self.assertIn("omarchy/themes/aether", first_src)
         self.assertNotIn("color-schemes/Aether.colors", first_src)
         pkgs = (ROOT / "archiso/packages.x86_64").read_text(encoding="utf-8")
-        self.assertRegex(pkgs, r"(?m)^aether$")
         self.assertRegex(pkgs, r"(?m)^gtk-layer-shell$")
         desk = (
             ROOT / "archiso/airootfs/usr/share/synapseos/aether/aether.desktop"
@@ -531,18 +764,32 @@ class DesktopConfigTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertNotIn("copytoram", installed)
 
+    def test_dock_and_welcome(self):
+        root = ROOT / "archiso/airootfs"
+        config = (root / "etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc").read_text()
+        script = (root / "usr/share/synapseos/dock.js").read_text()
+        self.assertIn("AppletOrder=7;5;4;3", config)
+        position = 0
+        for index, name in zip((7, 5, 4, 3), ("kickoff", "icontasks", "systemtray", "digitalclock")):
+            plugin = "org.kde.plasma." + name
+            position = script.index(f'panel.addWidget("{plugin}")', position)
+            section = config.split(f"[Containments][2][Applets][{index}]")[1].split("\n\n")[0]
+            self.assertIn("plugin=" + plugin, section)
+        self.assertIn("VERSION=12", (root / "usr/bin/synapseos-apply-dock").read_text())
+        entry = root / "etc/xdg/autostart/synapseos-welcome.desktop"
+        self.assertIn("Exec=/usr/bin/synapseos-overlay --welcome", entry.read_text())
+        self.assertIn("pyside6", (root.parent / "packages.x86_64").read_text().splitlines())
+
     def test_sddm_and_ksplash_are_synapseos(self) -> None:
         sddm = (
             ROOT / "archiso/airootfs/etc/sddm.conf.d/10-synapseos.conf"
         ).read_text(encoding="utf-8")
-        self.assertIn("Current=breeze", sddm)
-        breeze_user = (
-            ROOT / "archiso/airootfs/usr/share/sddm/themes/breeze/theme.conf.user"
-        )
-        self.assertTrue(breeze_user.is_file())
-        breeze_conf = breeze_user.read_text(encoding="utf-8")
-        self.assertIn("/usr/share/backgrounds/synapseos/desktop.png", breeze_conf)
-        self.assertIn("showClock=true", breeze_conf)
+        self.assertIn("Current=catppuccin-macchiato-mauve", sddm)
+        theme = ROOT / "archiso/airootfs/usr/share/sddm/themes/catppuccin-macchiato-mauve"
+        self.assertTrue((theme / "Main.qml").is_file())
+        self.assertIn('Background="backgrounds/synapseos.png"', (theme / "theme.conf").read_text())
+        self.assertEqual(str((theme / "backgrounds/synapseos.png").readlink()),
+                         "/usr/share/backgrounds/synapseos/desktop.png")
         self.assertTrue(
             (
                 ROOT / "archiso/airootfs/usr/share/backgrounds/synapseos/desktop.png"

@@ -124,14 +124,25 @@ synapsectl proc
 synapseos-mcp          # stdio MCP for claude / codex / opencode
 ```
 
-The core is unprivileged. Launch / focus / open-URL run immediately in the
-default **assist** mode. Kill, throttle, close and `shell_run` ask first.
-PID 1, KWin, plasmashell and the core itself cannot be killed. Ctrl+Alt+S
-is the kill switch.
+The core starts in **observe** mode. Choose a mode in the overlay or run
+`synapsectl mode assist` to enable actions. Assist asks before closing,
+killing, throttling, running commands or changing system controls. In act
+mode most tools run automatically. Suspend and package installation always
+need approval. Package installation also requires administrator authentication.
+Ctrl+Alt+S pauses actions.
 
-The planner and the mic use SpaceXAI (`XAI_API_KEY` or `synapsectl key set`).
-Without a key the overlay still lists local state; it will not pretend a
-cloud call succeeded.
+The default model is xAI Grok (`XAI_API_KEY`). Use `synapsectl key set
+--provider openai`, `--provider openrouter`, or `--provider ollama --model
+llama3.1`. For a compatible endpoint use `--provider custom --base-url URL
+--model NAME`. The URL includes the API prefix, typically `/v1`. Settings
+live under `[model]` in `~/.config/synapseos/config.toml` as `provider`,
+`base_url`, `model` and `api_key`. Provider keys (`OPENAI_API_KEY`,
+`OPENROUTER_API_KEY`, `XAI_API_KEY`) take precedence over `SYNAPSEOS_API_KEY`
+and the saved key. Voice uses xAI or OpenAI, including with a local chat model.
+
+History stays in the daemon until reset, eviction or restart. Use the overlay's
+New conversation button or `synapsectl new`. Use `--conversation ID` with
+`ask` and `new` to keep separate terminal sessions.
 
 ```bash
 # Attach a preinstalled coding agent to the OS tool server
@@ -222,13 +233,7 @@ python3 tools/check-packages.py
 Measured with that tool, the toolchains, editors, browsers and agents take the
 root filesystem from **5.6 GB to 12.2 GB** (140 -> 209 requested packages, 755
 -> 969 with dependencies), so expect an ISO around 5 GB and a much longer
-squashfs step. `profiledef.sh` compresses with `xz`, which is by far the slowest
-part of the build; for faster iteration at the cost of ~20% ISO size, switch it
-to:
-
-```bash
-airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '19' '-b' '1M')
-```
+squashfs step. The profile uses zstd level 19 with 1 MiB blocks to speed up builds.
 
 ### Build host requirements
 
@@ -428,32 +433,9 @@ or window rules, configure a session, copy the resulting files into
 
 Live-shell credentials: user `live` / password `live` (passwordless sudo).
 
-Plasma Welcome is skipped on the live user and on `rescue`. The account
-Calamares creates still inherits `/etc/skel` and can run Welcome on first
-login after install.
-
-## Recovery account on the installed system
-
-`postinstall.sh` creates **`rescue` / `rescue`** with full sudo (password
-required) in the installed system, because root is locked and Calamares' sudo
-rule names only the account it created — a mistyped or forgotten password would
-otherwise mean reinstalling. The `live` user is still deleted, and `rescue` is
-in `forbidden_names` so the installer cannot create a clashing account.
-
-This is a known-credentials sudo account, i.e. an intentional backdoor: anyone
-with console or SSH access to the machine can become root. `sshd` is not enabled
-on the installed system, but remove the account as soon as your own login
-works. The installed system's `/etc/motd` says so at every console login:
-
-```bash
-sudo userdel -r rescue && sudo rm -f /etc/sudoers.d/20-rescue
-sudo rm -f /etc/motd
-```
-
-To change the credentials, edit `RESCUE_USER` / `RESCUE_PASS` at the top of the
-recovery-account block in
-`archiso/airootfs/usr/share/synapseos/postinstall.sh`. To drop the feature,
-delete that block and restore `rm -f /etc/motd` at the end of the script.
+Plasma Welcome is skipped on the live user. The installed system uses the
+account created by Calamares. The fixed-password `rescue` sudo account has
+been removed from new installations. Existing installations are unchanged.
 
 ## Boot / desktop diagnostics
 

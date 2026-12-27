@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import os
 import tempfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 from .paths import config_file
 
@@ -21,17 +23,37 @@ DEFAULT_MODEL = "grok-4.6"
 DEFAULT_BASE_URL = "https://api.x.ai/v1"
 
 
+PROVIDERS = {
+    "xai": (DEFAULT_BASE_URL, DEFAULT_MODEL, "XAI_API_KEY"),
+    "openai": ("https://api.openai.com/v1", "gpt-4.1-mini", "OPENAI_API_KEY"),
+    "openrouter": ("https://openrouter.ai/api/v1", "openai/gpt-4.1-mini", "OPENROUTER_API_KEY"),
+    "ollama": ("http://localhost:11434/v1", "llama3.1", ""),
+    "custom": ("", "", ""),
+}
+
+
 @dataclass
 class ModelConfig:
     provider: str = "xai"
-    base_url: str = DEFAULT_BASE_URL
-    model: str = DEFAULT_MODEL
+    base_url: str = ""
+    model: str = ""
     api_key: str = ""
+
+    def __post_init__(self):
+        base, model, _ = PROVIDERS.get(self.provider, ("", "", ""))
+        self.base_url = (self.base_url or base).rstrip("/")
+        self.model = self.model or model
+
+    def validate(self):
+        url = urlsplit(self.base_url)
+        if (self.provider not in PROVIDERS or not self.model or not url.hostname
+                or url.scheme not in {"http", "https"} or url.query or url.fragment or url.username):
+            raise ValueError("Choose a valid provider, model and HTTP(S) API base URL")
 
 
 @dataclass
 class PolicyConfig:
-    mode: str = "assist"
+    mode: str = "observe"
     paused: bool = False
 
 
@@ -47,12 +69,16 @@ class Config:
     overlay: OverlayConfig = field(default_factory=OverlayConfig)
 
     def api_key(self) -> str:
+        env = PROVIDERS.get(self.model.provider, ("", "", ""))[2]
         return (
-            os.environ.get("XAI_API_KEY")
+            (os.environ.get(env) if env else "")
             or os.environ.get("SYNAPSEOS_API_KEY")
             or self.model.api_key
             or ""
         ).strip()
+
+    def ready(self) -> bool:
+        return self.has_key() or self.model.provider in {"ollama", "custom"}
 
     def has_key(self) -> bool:
         return bool(self.api_key())
@@ -69,7 +95,10 @@ def load(path: Path | None = None) -> Config:
         return _clamp(cfg)
     if not isinstance(data, dict):
         return _clamp(cfg)
-    _apply(cfg.model, data.get("model"))
+    model = data.get("model")
+    if isinstance(model, dict):
+        cfg.model = ModelConfig(**{k: v for k, v in model.items()
+                                   if k in vars(cfg.model) and isinstance(v, str)})
     _apply(cfg.policy, data.get("policy"))
     _apply(cfg.overlay, data.get("overlay"))
     return _clamp(cfg)
@@ -102,9 +131,7 @@ def set_api_key(key: str, path: Path | None = None) -> Config:
 
 def _clamp(cfg: Config) -> Config:
     if cfg.policy.mode not in MODES:
-        cfg.policy.mode = "assist"
-    cfg.model.base_url = (cfg.model.base_url or DEFAULT_BASE_URL).rstrip("/")
-    cfg.model.model = cfg.model.model or DEFAULT_MODEL
+        cfg.policy.mode = "observe"
     return cfg
 
 
@@ -119,7 +146,7 @@ def _apply(obj: Any, data: Any) -> None:
 def _dump(cfg: Config) -> str:
     raw = asdict(cfg)
     lines = [
-        "# SynapseOS assistant. Mode 0600. Prefer XAI_API_KEY in the environment.",
+        "# SynapseOS assistant. Mode 0600. Prefer provider keys in the environment.",
         "",
     ]
     for section, values in raw.items():
@@ -136,4 +163,4 @@ def _toml_value(value: Any) -> str:
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         return str(value)
     text = "" if value is None else str(value)
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    return json.dumps(text, ensure_ascii=False)

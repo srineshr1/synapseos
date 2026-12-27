@@ -31,60 +31,14 @@ userdel -r -f live 2>/dev/null || true
 rm -rf /home/live
 
 # --- Passwordless sudo must not leak into installed systems -----------------
-# (The users module already wrote /etc/sudoers.d/10-installer for the wheel
-# group, so no replacement rule is needed here.)
+# Calamares grants sudo to the installed user.
 rm -f /etc/sudoers.d/10-live
 
 # --- Root stays locked; administration goes through sudo --------------------
 passwd -l root 2>/dev/null || true
 
-# --- Recovery account -------------------------------------------------------
-# Root is locked and Calamares' sudo rule names the account it created, so a
-# failed/forgotten user step would leave the installed system with no way in
-# short of booting the ISO again. This account is the fallback. It has full
-# sudo (password required) and known credentials, so it is a backdoor by
-# design: delete it once the real account works.
-#     sudo userdel -r rescue && sudo rm -f /etc/sudoers.d/20-rescue
-RESCUE_USER='rescue'
-RESCUE_PASS='rescue'
-
-# Only add supplementary groups that actually exist in the installed system.
-rescue_groups=()
-for g in wheel audio video storage input lp network; do
-    if getent group "$g" > /dev/null 2>&1; then
-        rescue_groups+=("$g")
-    fi
-done
-
-if ! id -u "$RESCUE_USER" > /dev/null 2>&1; then
-    useradd_args=(-m -c 'SynapseOS recovery account' -s /bin/bash)
-    if (( ${#rescue_groups[@]} > 0 )); then
-        useradd_args+=(-G "$(IFS=','; echo "${rescue_groups[*]}")")
-    fi
-    useradd "${useradd_args[@]}" "$RESCUE_USER"
-fi
-echo "${RESCUE_USER}:${RESCUE_PASS}" | chpasswd
-
-# Recovery login should not run the Plasma welcome wizard. The real user
-# created by Calamares already inherits /etc/skel (theme + layout).
-install -d -m 0755 -o "$RESCUE_USER" -g "$RESCUE_USER" \
-    "/home/${RESCUE_USER}/.config"
-printf '[General]\nShouldShow=false\n' \
-    > "/home/${RESCUE_USER}/.config/plasma-welcomerc"
-chown "$RESCUE_USER:$RESCUE_USER" "/home/${RESCUE_USER}/.config/plasma-welcomerc"
-
 # Installed system must stop at the SDDM greeter, not autologin as live.
 rm -f /etc/sddm.conf.d/20-autologin.conf
-
-# wheel alone is not enough: users.conf sets sudoersConfigureWithGroup: false,
-# so Calamares' /etc/sudoers.d/10-installer names the created user, not %wheel.
-printf '%s ALL=(ALL:ALL) ALL\n' "$RESCUE_USER" > /etc/sudoers.d/20-rescue
-chmod 440 /etc/sudoers.d/20-rescue
-visudo -cqf /etc/sudoers.d/20-rescue || {
-    echo 'postinstall: generated sudoers rule for the recovery account is invalid' >&2
-    rm -f /etc/sudoers.d/20-rescue
-    exit 1
-}
 
 # --- The journal must be persistent on disk -----------------------------------
 # The live medium sets Storage=volatile (RAM only) because writing to a squashfs
@@ -129,21 +83,7 @@ rm -f \
     /usr/local/bin/Installation_guide \
     /usr/local/bin/livecd-sound
 
-# The live motd is replaced, not just deleted: every console login must show
-# that a known-password recovery account exists until it is removed.
-cat > /etc/motd << EOF
-
-SynapseOS
-
-A recovery account is present: ${RESCUE_USER} / ${RESCUE_PASS} (full sudo).
-It exists so a forgotten password cannot lock you out. Delete it once your
-own account works:
-
-    sudo userdel -r ${RESCUE_USER} && sudo rm -f /etc/sudoers.d/20-rescue
-    sudo rm -f /etc/motd
-
-EOF
-chmod 644 /etc/motd
+rm -f /etc/motd
 
 # Installer scratch only. Keep dock.js, gtk-theme-name and anything else the
 # installed desktop still reads from this tree. The assistant lives in

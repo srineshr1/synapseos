@@ -1,0 +1,14 @@
+#!/usr/bin/python3 -I
+"""Privileged pkexec entry point. Never import session code or inherit PATH."""
+import os
+import re
+import sys
+
+action, *packages = sys.argv[1:] or [""]
+if (action != "pkg_install" or not 1 <= len(packages) <= 32
+        or any(not re.fullmatch(r"[a-z0-9@_+][a-z0-9@_.+-]{0,127}", p) for p in packages)):
+    sys.exit("Expected pkg_install and valid repository package names")
+
+os.chdir("/")
+os.execve("/usr/bin/pacman", ["pacman", "-S", "--needed", "--noconfirm", "--", *packages],
+          {"PATH": "/usr/bin", "HOME": "/root", "LANG": "C.UTF-8"})

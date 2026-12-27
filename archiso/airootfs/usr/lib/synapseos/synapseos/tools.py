@@ -3,38 +3,49 @@
 from __future__ import annotations
 
 import os
+import re
 import signal
 import shutil
 import subprocess
 import urllib.parse
+from functools import partial
 from pathlib import Path
 from typing import Any, Callable
 
-from . import audit
+from . import audit, controls
 from .mcp import tool_spec
 from .perception import apps as apps_mod
 from .perception import sysinfo, windows as win_mod
 from .perception.proc import fmt_duration
 from .policy import (
-    Policy,
     describe_close,
     describe_kill,
     describe_shell,
     describe_throttle,
     is_protected,
 )
+from .throttle import Throttles
 
-Handler = Callable[[dict[str, Any]], dict[str, Any]]
+Handler = Callable[..., dict[str, Any]]
 
 SHELL_BLOCKLIST = {
     "sudo", "su", "pkexec", "doas", "passwd", "chpasswd",
-    "visudo", "newgrp", "sg",
+    "run0", "runuser", "machinectl", "systemd-run", "sudoedit", "kdesu",
+    "ksu", "visudo", "newgrp", "sg", "gksu", "gksudo", "kdesudo", "sux",
 }
+
+
+def clean_arguments(args):
+    if not isinstance(args, dict):
+        return {}
+    return {k: v for k, v in args.items() if not k.startswith("_")
+            and k.lower().replace("_", "") not in {"confirmed", "skipconsent", "consent", "skipconfirmation"}}
 
 
 class ToolBroker:
     def __init__(self, core: Any):
         self.core = core
+        self.throttles = Throttles()
         self.specs = _SPECS
         self._handlers: dict[str, Handler] = {
             "apps_list": self.apps_list,
@@ -49,6 +60,8 @@ class ToolBroker:
             "proc_list": self.proc_list,
             "proc_explain": self.proc_explain,
             "proc_throttle": self.proc_throttle,
+            "proc_unthrottle": self.proc_unthrottle,
+            **{spec["name"]: partial(self.control, spec["name"]) for spec in controls.SPECS},
             "proc_kill": self.proc_kill,
             "sys_status": self.sys_status,
             "notify_send": self.notify_send,
@@ -73,23 +86,15 @@ class ToolBroker:
         ]
 
     def call(self, name: str, arguments: dict[str, Any] | None, *,
-             skip_consent: bool = False) -> dict[str, Any]:
-        arguments = arguments or {}
+             confirmed: bool = False) -> dict[str, Any]:
+        arguments = clean_arguments(arguments)
         handler = self._handlers.get(name)
         if handler is None:
             return {"ok": False, "error": f"unknown tool {name}"}
         try:
-            result = handler(arguments) if name in {
-                "apps_list", "apps_running", "windows_list", "browser_tabs",
-                "proc_list", "sys_status", "policy_status",
-            } else handler(arguments)
-            # Gate mutating tools that haven't already decided.
-            if name not in {
-                "apps_list", "apps_running", "windows_list", "browser_tabs",
-                "proc_list", "proc_explain", "sys_status", "policy_status",
-            }:
-                pass
-            return result
+            if confirmed:
+                return handler(arguments, confirmed=True)
+            return handler(arguments)
         except ConsentNeeded as exc:
             return {
                 "ok": False,
@@ -151,7 +156,7 @@ class ToolBroker:
         audit.record("tool", tool="apps_focus", status="ok", app=app.id, method="relaunch")
         return {"ok": True, "app": app.to_dict(), "method": "relaunch"}
 
-    def apps_close(self, arguments: dict[str, Any]) -> dict[str, Any]:
+    def apps_close(self, arguments: dict[str, Any], *, confirmed=False) -> dict[str, Any]:
         query = str(arguments.get("query") or arguments.get("app") or "").strip()
         if not query:
             raise ToolError("query is required")
@@ -166,7 +171,7 @@ class ToolBroker:
         title = win.title if win else query
         self._gate(
             "apps_close", arguments,
-            summary=describe_close(title),
+            confirmed=confirmed, summary=describe_close(title),
             comm=comm, pid=pid,
         )
         closed = win_mod.close_window(query, wins)
@@ -235,35 +240,54 @@ class ToolBroker:
             "protected": is_protected(comm=proc.comm, pid=proc.pid, exe=proc.exe),
         }
 
-    def proc_throttle(self, arguments: dict[str, Any]) -> dict[str, Any]:
+    def proc_throttle(self, arguments: dict[str, Any], *, confirmed=False) -> dict[str, Any]:
         pid = _int(arguments.get("pid"), 0)
         percent = _int(arguments.get("percent"), 25)
         percent = max(1, min(100, percent))
         proc = self._need_proc(pid)
         self._gate(
             "proc_throttle", arguments,
-            summary=describe_throttle(proc.comm, proc.pid, percent),
+            confirmed=confirmed, summary=describe_throttle(proc.comm, proc.pid, percent),
             comm=proc.comm, pid=proc.pid, exe=proc.exe,
         )
-        path = _cpu_max_path(proc)
-        if path is None:
-            raise ToolError("no writable cgroup cpu.max for this process")
-        quota = int(100000 * percent / 100)  # usec of each 100ms period
-        try:
-            path.write_text(f"{quota} 100000\n", encoding="utf-8")
-        except OSError as exc:
-            raise ToolError(f"cannot write cpu.max: {exc}") from exc
-        audit.record("tool", tool="proc_throttle", status="ok", pid=pid, percent=percent)
-        return {"ok": True, "pid": pid, "percent": percent, "cgroup": str(path)}
+        return self._quota(proc, percent)
 
-    def proc_kill(self, arguments: dict[str, Any]) -> dict[str, Any]:
+    def proc_unthrottle(self, arguments, *, confirmed=False):
+        proc = self._need_proc(_int(arguments.get("pid"), 0))
+        self._gate("proc_unthrottle", arguments, confirmed=confirmed,
+                   summary=f"Restore CPU for {proc.comm} (pid {proc.pid})",
+                   comm=proc.comm, pid=proc.pid, exe=proc.exe)
+        return self._quota(proc, None)
+
+    def _quota(self, proc, percent):
+        try:
+            group = self.throttles.change(proc, percent)
+        except (ValueError, OSError) as exc:
+            raise ToolError(str(exc)) from exc
+        name = "proc_unthrottle" if percent is None else "proc_throttle"
+        audit.record("tool", tool=name, status="ok", pid=proc.pid, percent=percent)
+        return {"ok": True, "pid": proc.pid, "percent": percent, "cgroup": str(group)}
+
+    def control(self, name, arguments, *, confirmed=False):
+        try:
+            summary, argv = controls.command(name, arguments)
+            self._gate(name, arguments, summary=summary, confirmed=confirmed)
+            result = subprocess.run(argv, capture_output=True, text=True, timeout=600 if name == "pkg_install" else 30)
+        except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+            raise ToolError(str(exc)) from exc
+        if result.returncode:
+            raise ToolError(result.stderr.strip()[:1000] or f"{name} failed ({result.returncode})")
+        audit.record("tool", tool=name, status="ok", summary=summary)
+        return {"ok": True, "output": result.stdout.strip()[:4000]}
+
+    def proc_kill(self, arguments: dict[str, Any], *, confirmed=False) -> dict[str, Any]:
         pid = _int(arguments.get("pid"), 0)
         hard = bool(arguments.get("force") or arguments.get("kill"))
         sig = signal.SIGKILL if hard else signal.SIGTERM
         proc = self._need_proc(pid)
         self._gate(
             "proc_kill", arguments,
-            summary=describe_kill(proc.comm, proc.pid, "KILL" if hard else "TERM"),
+            confirmed=confirmed, summary=describe_kill(proc.comm, proc.pid, "KILL" if hard else "TERM"),
             comm=proc.comm, pid=proc.pid, exe=proc.exe,
         )
         try:
@@ -313,20 +337,22 @@ class ToolBroker:
         audit.record("tool", tool="files_open", status="ok", path=str(resolved))
         return {"ok": True, "path": str(resolved)}
 
-    def shell_run(self, arguments: dict[str, Any]) -> dict[str, Any]:
+    def shell_run(self, arguments: dict[str, Any], *, confirmed=False) -> dict[str, Any]:
         argv = arguments.get("argv")
         if isinstance(argv, str):
             raise ToolError("argv must be a list of strings, not a shell string")
         if not isinstance(argv, list) or not argv or not all(isinstance(x, str) for x in argv):
             raise ToolError("argv must be a non-empty list of strings")
-        base = Path(argv[0]).name
-        if base in SHELL_BLOCKLIST:
-            raise ToolError(f"{base} is not allowed")
+        # Scan wrapper operands and embedded command strings without evaluating them.
+        for arg in argv:
+            for token in re.findall(r"[\w.-]+", re.sub(r"""['"\\]""", "", arg)):
+                if token in SHELL_BLOCKLIST:
+                    raise ToolError(f"{token} is not allowed")
         cwd = arguments.get("cwd")
         cwd_path = Path(cwd).expanduser() if cwd else Path.home()
         timeout = _int(arguments.get("timeout"), 30)
         timeout = max(1, min(120, timeout))
-        self._gate("shell_run", arguments, summary=describe_shell(argv))
+        self._gate("shell_run", arguments, confirmed=confirmed, summary=describe_shell(argv))
         try:
             proc = subprocess.run(
                 argv,
@@ -355,21 +381,23 @@ class ToolBroker:
         st = self.core.policy.status()
         st["ok"] = True
         st["has_key"] = self.core.cfg.has_key()
+        st["model"] = self.core.cfg.model.model
+        st["provider"] = self.core.cfg.model.provider
         return st
 
-    def policy_set_mode(self, arguments: dict[str, Any]) -> dict[str, Any]:
+    def policy_set_mode(self, arguments: dict[str, Any], *, confirmed=False) -> dict[str, Any]:
         mode = str(arguments.get("mode") or "").strip().lower()
         if mode == "pause" or arguments.get("paused") is True:
-            self._gate("policy_set_mode", arguments, summary="Pause Synapse (kill switch)")
+            self._gate("policy_set_mode", arguments, confirmed=confirmed, summary="Pause Synapse (kill switch)")
             self.core.set_paused(True)
             return {"ok": True, "paused": True, "mode": self.core.policy.mode}
         if mode == "resume" or arguments.get("paused") is False:
+            self._gate("policy_set_mode", arguments, confirmed=confirmed, summary="Resume Synapse")
             self.core.set_paused(False)
             return {"ok": True, "paused": False, "mode": self.core.policy.mode}
         if mode not in {"observe", "assist", "act"}:
             raise ToolError("mode must be observe, assist, act, pause, or resume")
-        if mode == "act":
-            self._gate("policy_set_mode", arguments, summary="Switch Synapse to ACT mode")
+        self._gate("policy_set_mode", arguments, confirmed=confirmed, summary=f"Switch Synapse to {mode} mode")
         self.core.set_mode(mode)
         audit.record("tool", tool="policy_set_mode", status="ok", mode=mode)
         return {"ok": True, "mode": mode, "paused": self.core.policy.paused}
@@ -386,12 +414,11 @@ class ToolBroker:
             raise ToolError(f"pid {pid} not found")
         return proc
 
-    def _gate(self, tool: str, arguments: dict[str, Any], *, summary: str,
+    def _gate(self, tool: str, arguments: dict[str, Any], *, summary: str, confirmed: bool = False,
               comm: str = "", pid: int | None = None, exe: str = "") -> None:
-        skip = bool(arguments.pop("_confirmed", False))
         decision = self.core.policy.check(
             tool, arguments, summary=summary, comm=comm, pid=pid, exe=exe,
-            skip_consent=skip,
+            skip_consent=confirmed,
         )
         if decision.needs_consent:
             raise ConsentNeeded(decision.consent_id, decision.summary)
@@ -468,19 +495,6 @@ def _normalize_url(raw: str) -> str:
     return "https://duckduckgo.com/?q=" + urllib.parse.quote(text)
 
 
-def _cpu_max_path(proc) -> Path | None:
-    # cgroup v2: last path in /proc/<pid>/cgroup
-    cg = proc.cgroup
-    if not cg:
-        return None
-    # strip leading controller leftovers
-    rel = cg[1:] if cg.startswith("/") else cg
-    path = Path("/sys/fs/cgroup") / rel / "cpu.max"
-    if path.is_file() and os.access(path, os.W_OK):
-        return path
-    return None
-
-
 def _is_relative_to(path: Path, root: Path) -> bool:
     try:
         path.relative_to(root)
@@ -497,6 +511,8 @@ def _int(value: Any, default: int) -> int:
 
 
 _SPECS = [
+    *controls.SPECS,
+    tool_spec("proc_unthrottle", "Undo a CPU quota set by Synapse.", {"pid": {"type": "integer"}}, ["pid"]),
     tool_spec("apps_list", "List installed desktop applications.", {
         "query": {"type": "string", "description": "Optional name filter"},
     }),

@@ -14,18 +14,6 @@
     panel.opacity = "opaque";
     panel.lengthMode = "fit";
 
-    var clock = panel.addWidget("org.kde.plasma.digitalclock");
-    clock.currentConfigGroup = ["Appearance"];
-    clock.writeConfig("showSeconds", 0);
-    clock.writeConfig("showDate", false);
-    clock.writeConfig("use24hFormat", 0);
-    clock.writeConfig("autoFontAndSize", false);
-    clock.writeConfig("fontFamily", "JetBrainsMono Nerd Font");
-    clock.writeConfig("fontSize", 12);
-    clock.writeConfig("fontWeight", 50);
-
-    try { panel.addWidget("org.kde.plasma.weather"); } catch (error) {}
-
     var kickoff = panel.addWidget("org.kde.plasma.kickoff");
     kickoff.currentConfigGroup = ["General"];
     kickoff.writeConfig("icon", "synapseos-launcher");
@@ -53,4 +41,15 @@
     tasks.writeConfig("iconSpacing", 0);
     tasks.writeConfig("showOnlyCurrentDesktop", true);
     tasks.writeConfig("launchInPlace", true);
+
+    panel.addWidget("org.kde.plasma.systemtray");
+    var clock = panel.addWidget("org.kde.plasma.digitalclock");
+    clock.currentConfigGroup = ["Appearance"];
+    clock.writeConfig("showSeconds", 0);
+    clock.writeConfig("showDate", false);
+    clock.writeConfig("use24hFormat", 0);
+    clock.writeConfig("autoFontAndSize", false);
+    clock.writeConfig("fontFamily", "JetBrainsMono Nerd Font");
+    clock.writeConfig("fontSize", 12);
+    clock.writeConfig("fontWeight", 50);
 })();
