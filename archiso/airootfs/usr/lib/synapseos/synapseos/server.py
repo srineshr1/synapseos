@@ -10,6 +10,7 @@ import sys
 import threading
 import time
 import traceback
+import uuid
 from pathlib import Path
 from typing import Any, BinaryIO
 
@@ -59,10 +60,26 @@ class Core:
         config_mod.save(self.cfg)
         audit.record("pause" if paused else "resume")
 
-    def set_key(self, key: str) -> None:
-        self.cfg.model.api_key = key.strip()
+    def set_key(self, params):
+        current = self.cfg.model
+        provider = params.get("provider") or current.provider
+        base = current if provider == current.provider else config_mod.ModelConfig(provider)
+        model = config_mod.ModelConfig(provider, params.get("base_url") or base.base_url,
+                                       params.get("model") or base.model, str(params.get("key") or "").strip())
+        try:
+            model.validate()
+        except ValueError as exc:
+            raise RpcError(-32602, str(exc)) from exc
+        if not model.api_key and provider not in {"ollama", "custom"}:
+            raise RpcError(-32602, "key is required")
+        self.cfg.model = model
         config_mod.save(self.cfg)
-        audit.record("key", status="set")
+        # Pending model turns capture the previous endpoint and credentials.
+        for item in list(self.policy.pending.values()):
+            if item.continuation:
+                self.policy.take(item.id)
+        self.planner = Planner(self.cfg, self.tools)
+        audit.record("key", status="set", provider=provider)
 
     def snapshot_text(self, limit: int = 12) -> str:
         from .perception.proc import fmt_duration
@@ -83,7 +100,7 @@ class Core:
             )
         return "\n".join(lines)
 
-    def handle(self, req: dict[str, Any], emit) -> dict[str, Any] | None:
+    def handle(self, req: dict[str, Any], emit, session="") -> dict[str, Any] | None:
         method = req.get("method")
         id_ = req.get("id")
         params = req.get("params") if isinstance(req.get("params"), dict) else {}
@@ -110,18 +127,18 @@ class Core:
                 })
             if method in {"synapse/status", "status"}:
                 return result(id_, self._status())
+            conversation = str(params.get("conversation_id") or session)[:128]
+            if method == "synapse/new_conversation":
+                self.planner.reset(conversation)
+                return result(id_, {"ok": True})
             if method in {"synapse/ask", "ask"}:
-                return result(id_, self._ask(str(params.get("text") or ""), emit))
+                return result(id_, self._ask(str(params.get("text") or ""), emit, conversation))
             if method in {"synapse/consent", "consent"}:
                 return result(id_, self._consent(params, emit))
             if method in {"synapse/set_mode", "set_mode"}:
                 mode = str(params.get("mode") or "")
                 if mode in {"observe", "assist", "act"}:
-                    if mode == "act":
-                        # still a mutating policy change; allow from the local socket
-                        self.set_mode(mode)
-                    else:
-                        self.set_mode(mode)
+                    self.set_mode(mode)
                     return result(id_, self._status())
                 return error(id_, -32602, "mode must be observe, assist or act")
             if method in {"synapse/set_paused", "set_paused", "pause", "resume"}:
@@ -134,11 +151,8 @@ class Core:
                 self.set_paused(paused)
                 return result(id_, self._status())
             if method in {"synapse/set_key", "set_key"}:
-                key = str(params.get("key") or "").strip()
-                if not key:
-                    return error(id_, -32602, "key is required")
-                self.set_key(key)
-                return result(id_, {"ok": True, "has_key": True})
+                self.set_key(params)
+                return result(id_, self._status())
             if method in {"synapse/transcribe", "transcribe"}:
                 return result(id_, self._transcribe(params))
             if method in {"synapse/audit", "audit"}:
@@ -158,12 +172,14 @@ class Core:
         st["ok"] = True
         st["version"] = __version__
         st["has_key"] = self.cfg.has_key()
+        st["ready"] = self.cfg.ready()
+        st["provider"] = self.cfg.model.provider
         st["model"] = self.cfg.model.model
         st["apps"] = len(self.sampler.grouped())
         st["pid"] = os.getpid()
         return st
 
-    def _ask(self, text: str, emit) -> dict[str, Any]:
+    def _ask(self, text: str, emit, conversation="") -> dict[str, Any]:
         if not text.strip():
             return {"status": "error", "error": "empty request"}
         audit.record("ask", text=text[:240])
@@ -175,7 +191,7 @@ class Core:
             snap = self.snapshot_text()
         except Exception as exc:  # noqa: BLE001
             snap = f"(snapshot failed: {exc})"
-        return self.planner.ask(text, snapshot=snap, on_event=on_event)
+        return self.planner.ask(text, snapshot=snap, on_event=on_event, conversation=conversation)
 
     def _consent(self, params: dict[str, Any], emit) -> dict[str, Any]:
         consent_id = str(params.get("id") or params.get("consent_id") or "")
@@ -188,26 +204,18 @@ class Core:
         if not allow:
             audit.record("consent", status="denied", id=consent_id, tool=pending.tool)
             return {"status": "denied", "summary": pending.summary}
-        if remember:
+        payload = self.tools.call(pending.tool, pending.arguments, confirmed=True)
+        if remember and payload.get("ok"):
             self.policy.remember(pending.grant_key)
-        args = dict(pending.arguments)
-        args["_confirmed"] = True
-        payload = self.tools.call(pending.tool, args, skip_consent=True)
         audit.record("consent", status="allowed", id=consent_id, tool=pending.tool)
-        # Continue the original utterance if the client sent it back.
-        follow = str(params.get("continue_text") or "").strip()
-        if follow and payload.get("ok"):
-            def on_event(kind: str, data: dict[str, Any]) -> None:
+        if pending.continuation:
+            def on_event(kind, data):
                 emit(notify("synapse/event", {"type": kind, **data}))
-            more = self.planner.ask(
-                follow + "\n\n(The user allowed: " + pending.summary + ")",
-                snapshot=self.snapshot_text(),
-                on_event=on_event,
-            )
+            more = pending.continuation(payload, on_event)
             more["executed"] = payload
-            more["summary"] = pending.summary
             return more
-        return {"status": "done", "executed": payload, "summary": pending.summary}
+        return {"status": "done" if payload.get("ok") else "error", "executed": payload,
+                "summary": pending.summary, "error": payload.get("error")}
 
     def _transcribe(self, params: dict[str, Any]) -> dict[str, Any]:
         import base64
@@ -268,6 +276,7 @@ def accept_loop(core: Core, sock: socket.socket) -> None:
 def client_loop(core: Core, conn: socket.socket, *, framed: bool | None = None) -> None:
     conn.settimeout(None)
     fp = conn.makefile("rwb")
+    session = uuid.uuid4().hex
     use_framed = bool(framed)
     try:
         while not core._stop.is_set():
@@ -288,14 +297,10 @@ def client_loop(core: Core, conn: socket.socket, *, framed: bool | None = None) 
             if req is None:
                 return
 
-            pending: list[dict[str, Any]] = []
-
             def emit(msg: dict[str, Any]) -> None:
-                pending.append(msg)
-
-            reply = core.handle(req, emit)
-            for msg in pending:
                 write_message(fp, msg, framed=use_framed)
+
+            reply = core.handle(req, emit, session)
             if reply is not None:
                 write_message(fp, reply, framed=use_framed)
     finally:
@@ -307,6 +312,9 @@ def client_loop(core: Core, conn: socket.socket, *, framed: bool | None = None) 
             conn.close()
         except OSError:
             pass
+
+
+MCP_METHODS = {"initialize", "initialized", "notifications/initialized", "ping", "tools/list", "tools/call"}
 
 
 def stdio_loop(core: Core) -> int:
@@ -321,14 +329,10 @@ def stdio_loop(core: Core) -> int:
             continue
         if req is None:
             return 0
-        pending: list[dict[str, Any]] = []
-
-        def emit(msg: dict[str, Any]) -> None:
-            pending.append(msg)
-
-        reply = core.handle(req, emit)
-        for msg in pending:
-            write_message(stdout, msg, framed=framed)
+        if req.get("method") not in MCP_METHODS:
+            reply = error(req.get("id"), -32601, "unknown MCP method")
+        else:
+            reply = core.handle(req, lambda msg: write_message(stdout, msg, framed=framed))
         if reply is not None:
             write_message(stdout, reply, framed=framed)
     return 0
@@ -357,6 +361,10 @@ def stdio_proxy() -> int:
         method = req.get("method")
         id_ = req.get("id")
         if not method or method in {"notifications/initialized", "initialized"}:
+            continue
+        if method not in MCP_METHODS:
+            if id_ is not None:
+                write_message(stdout, error(id_, -32601, "unknown MCP method"), framed=True)
             continue
         params = req.get("params")
         if params is not None and not isinstance(params, dict):

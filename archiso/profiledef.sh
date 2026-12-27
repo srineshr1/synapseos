@@ -29,6 +29,7 @@ file_permissions=(
   ["/usr/bin/synapseos-plasma"]="0:0:755"
   ["/usr/bin/synapseos-apply-dock"]="0:0:755"
   ["/usr/bin/synapseos-apply-chrome"]="0:0:755"
+  ["/usr/lib/synapseos/synapseos-system-helper"]="0:0:755"
   ["/usr/bin/synapseos-core"]="0:0:755"
   ["/usr/bin/synapseos-overlay"]="0:0:755"
   ["/usr/bin/synapseos-mcp"]="0:0:755"

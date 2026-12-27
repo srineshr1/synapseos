@@ -72,14 +72,17 @@ class CoreClient:
         blob = json.dumps(payload).encode("utf-8") + b"\n"
         self._fp.write(blob)
         self._fp.flush()
-        deadline = time.time() + self.timeout
+        # Limit idle time, allowing each streamed event to renew the wait.
+        # Approval may wait for polkit and a pacman transaction (600s).
+        timeout = max(self.timeout, 630) if method == "synapse/consent" else self.timeout
+        if self._sock is not None:
+            self._sock.settimeout(timeout)
         while True:
-            remaining = deadline - time.time()
-            if remaining <= 0:
-                raise ClientError(f"timeout waiting for {method}")
-            if self._sock is not None:
-                self._sock.settimeout(remaining)
-            line = self._fp.readline()
+            try:
+                line = self._fp.readline()
+            except OSError as exc:
+                self.close()
+                raise ClientError(f"waiting for {method}: {exc}") from exc
             if not line:
                 raise ClientError("core closed the connection")
             try:

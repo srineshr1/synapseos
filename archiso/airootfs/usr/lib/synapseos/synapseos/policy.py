@@ -7,7 +7,8 @@ import json
 import os
 import time
 import uuid
-from dataclasses import dataclass, field
+from copy import deepcopy
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
 
@@ -41,13 +42,19 @@ AUTO_TOOLS = {
 CONFIRM_TOOLS = {
     "apps_close",
     "proc_throttle",
+    "wifi",
+    "volume",
+    "brightness",
+    "sleep",
+    "pkg_install",
     "proc_kill",
     "shell_run",
     "policy_set_mode",
 }
 
 # Confirm even in ACT unless a matching grant exists.
-ALWAYS_CONFIRM = {"shell_run"}
+NO_GRANT = {"sleep", "pkg_install", "policy_set_mode"}
+ALWAYS_CONFIRM = {"shell_run"} | NO_GRANT
 
 PROTECTED_COMM = {
     "systemd",
@@ -106,6 +113,8 @@ class Pending:
     summary: str
     created: float
     grant_key: str = ""
+    continuation: Callable | None = None
+    conversation: str = ""
 
 
 @dataclass
@@ -134,7 +143,7 @@ class Policy:
 
     @property
     def mode(self) -> str:
-        return self.cfg.policy.mode if self.cfg.policy.mode in MODES else "assist"
+        return self.cfg.policy.mode if self.cfg.policy.mode in MODES else "observe"
 
     @mode.setter
     def mode(self, value: str) -> None:
@@ -156,7 +165,7 @@ class Policy:
             "paused": self.paused,
             "pending": [
                 {"id": p.id, "tool": p.tool, "summary": p.summary}
-                for p in self.pending.values()
+                for p in list(self.pending.values())
             ],
         }
 
@@ -173,7 +182,7 @@ class Policy:
                     "Synapse is paused (kill switch). Resume with synapsectl resume.",
                     "paused",
                 )
-        if tool in {"proc_kill", "proc_throttle", "apps_close"}:
+        if tool in {"proc_kill", "proc_throttle", "proc_unthrottle", "apps_close"}:
             if is_protected(comm=comm, pid=pid, exe=exe):
                 return Decision(False).denied(
                     f"protected process refused: {comm or pid}",
@@ -186,20 +195,18 @@ class Policy:
             )
         if skip_consent:
             return Decision(True, reason="confirmed")
-        grant = grant_key(tool, arguments, comm=comm)
-        if grant in self._grants:
+        grant = "" if tool in NO_GRANT else grant_key(tool, arguments, comm=comm)
+        if grant and grant in self._grants:
             return Decision(True, reason="grant")
         needs = tool in ALWAYS_CONFIRM or (
             self.mode == "assist" and tool in CONFIRM_TOOLS
         )
-        if self.mode == "act" and tool in ALWAYS_CONFIRM:
-            needs = True
         if not needs:
             return Decision(True, reason="auto")
         item = Pending(
             id=uuid.uuid4().hex[:12],
             tool=tool,
-            arguments=arguments,
+            arguments=deepcopy(arguments),
             summary=summary,
             created=time.time(),
             grant_key=grant,
@@ -226,7 +233,7 @@ class Policy:
 
     def _expire(self) -> None:
         now = time.time()
-        dead = [k for k, p in self.pending.items() if now - p.created > PENDING_TTL]
+        dead = [k for k, p in list(self.pending.items()) if now - p.created > PENDING_TTL]
         for key in dead:
             self.pending.pop(key, None)
 
@@ -273,23 +280,14 @@ def is_protected(*, comm: str = "", pid: int | None = None, exe: str = "") -> bo
 def grant_key(tool: str, arguments: dict[str, Any], *, comm: str = "") -> str:
     """Stable-ish grant: tool + comm (or dest), not the raw pid."""
     material = {"tool": tool, "comm": comm}
-    if tool == "shell_run":
-        material["argv0"] = _argv0(arguments)
+    if tool in {"shell_run", "wifi", "volume", "brightness"}:
+        material["arguments"] = arguments
     elif tool in {"browser_open", "browser_navigate"}:
         material["host"] = str(arguments.get("url") or "")
     elif tool == "files_open":
         material["path"] = str(arguments.get("path") or "")
     blob = json.dumps(material, sort_keys=True, default=str).encode()
     return hashlib.sha256(blob).hexdigest()[:20]
-
-
-def _argv0(arguments: dict[str, Any]) -> str:
-    argv = arguments.get("argv") or arguments.get("command")
-    if isinstance(argv, list) and argv:
-        return str(argv[0])
-    if isinstance(argv, str):
-        return argv.split()[0] if argv.split() else ""
-    return ""
 
 
 def describe_kill(comm: str, pid: int, signal: str = "TERM") -> str:
@@ -305,7 +303,7 @@ def describe_close(title: str) -> str:
 
 
 def describe_shell(argv: list[str]) -> str:
-    return "Run command: " + " ".join(argv)
+    return "Run command: " + json.dumps(argv, ensure_ascii=False)
 
 
 # Used by the planner to render a pending card.

@@ -54,7 +54,8 @@ def main(argv: list[str] | None = None) -> int:
         from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
         from PySide6.QtWidgets import (
             QApplication,
-            QFrame,
+            QComboBox,
+        QFrame,
             QHBoxLayout,
             QLabel,
             QLineEdit,
@@ -116,6 +117,7 @@ def _qt():
     from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
     from PySide6.QtWidgets import (
         QApplication,
+        QComboBox,
         QFrame,
         QHBoxLayout,
         QLabel,
@@ -129,7 +131,7 @@ def _qt():
         "Qt": Qt, "QTimer": QTimer, "Signal": Signal, "QObject": QObject,
         "QThread": QThread, "QColor": QColor, "QFont": QFont,
         "QPainter": QPainter, "QPainterPath": QPainterPath, "QPen": QPen,
-        "QApplication": QApplication, "QFrame": QFrame,
+        "QApplication": QApplication, "QFrame": QFrame, "QComboBox": QComboBox,
         "QHBoxLayout": QHBoxLayout, "QLabel": QLabel, "QLineEdit": QLineEdit,
         "QPushButton": QPushButton, "QTextEdit": QTextEdit,
         "QVBoxLayout": QVBoxLayout, "QWidget": QWidget,
@@ -189,7 +191,6 @@ class Overlay:  # noqa: PLR0904 — UI surface
         self._qt = qt
         self.win = Win()
         self.client: CoreClient | None = None
-        self.last_ask = ""
         self.consent_id = ""
         self.recorder: subprocess.Popen | None = None
         self.wav_path = cache_dir() / "utt.wav"
@@ -207,6 +208,13 @@ class Overlay:  # noqa: PLR0904 — UI surface
         self.chip.setStyleSheet(self._chip_css(GREEN))
         top.addWidget(brand)
         top.addStretch()
+        new = self._button("New conversation", MAUVE, CRUST)
+        new.clicked.connect(self._new)
+        top.addWidget(new)
+        self.mode = qt["QComboBox"]()
+        self.mode.addItems(["observe", "assist", "act"])
+        self.mode.textActivated.connect(self._change_mode)
+        top.addWidget(self.mode)
         top.addWidget(self.chip)
         root.addLayout(top)
 
@@ -245,7 +253,7 @@ class Overlay:  # noqa: PLR0904 — UI surface
         self.key_row = QHBoxLayout()
         self.key_edit = QLineEdit()
         self.key_edit.setEchoMode(QLineEdit.Password)
-        self.key_edit.setPlaceholderText("Paste XAI_API_KEY and press Enter")
+        self.key_edit.setPlaceholderText("Paste API key and press Enter")
         self.key_edit.setStyleSheet(self._input_css())
         self.key_edit.returnPressed.connect(self._save_key)
         self.key_row.addWidget(self.key_edit)
@@ -334,6 +342,24 @@ class Overlay:  # noqa: PLR0904 — UI surface
             self.client.connect()
         return self.client
 
+    def _new(self):
+        try:
+            self._cli().call("synapse/new_conversation", {"conversation_id": "overlay"})
+        except ClientError as exc:
+            self.body.setPlainText(str(exc))
+            return
+        self._hide_consent()
+        self.asked.setText("What should the machine do?")
+        self.body.clear()
+        self.input.setFocus()
+
+    def _change_mode(self, mode):
+        try:
+            self._cli().call("synapse/set_mode", {"mode": mode})
+        except ClientError as exc:
+            self.body.setPlainText(str(exc))
+        self._refresh_status()
+
     def _refresh_status(self) -> None:
         try:
             st = self._cli().call("synapse/status")
@@ -342,13 +368,14 @@ class Overlay:  # noqa: PLR0904 — UI surface
             self.chip.setStyleSheet(self._chip_css(RED))
             self.body.setPlainText(str(exc))
             return
+        self.mode.setCurrentText(st.get("mode", "observe"))
         if st.get("paused"):
             self.chip.setText("PAUSED")
             self.chip.setStyleSheet(self._chip_css(RED))
         else:
-            self.chip.setText(str(st.get("mode") or "assist").upper())
-            self.chip.setStyleSheet(self._chip_css(GREEN if st.get("has_key") else YELLOW))
-        self.key_edit.setVisible(not bool(st.get("has_key")))
+            self.chip.setText(str(st.get("provider") or "xai").upper())
+            self.chip.setStyleSheet(self._chip_css(GREEN if st.get("ready") else YELLOW))
+        self.key_edit.setVisible(not bool(st.get("ready")))
 
     def _save_key(self) -> None:
         key = self.key_edit.text().strip()
@@ -372,7 +399,6 @@ class Overlay:  # noqa: PLR0904 — UI surface
         self._ask(text)
 
     def _ask(self, text: str) -> None:
-        self.last_ask = text
         self.asked.setText(text)
         self.body.setPlainText("…")
         self._hide_consent()
@@ -380,7 +406,7 @@ class Overlay:  # noqa: PLR0904 — UI surface
         try:
             result = self._cli().call(
                 "synapse/ask",
-                {"text": text},
+                {"text": text, "conversation_id": "overlay"},
                 on_event=self._on_event,
             )
         except ClientError as exc:
@@ -402,14 +428,16 @@ class Overlay:  # noqa: PLR0904 — UI surface
             current = self.body.toPlainText()
             if current == "…":
                 current = ""
-            self.body.setPlainText(current + f"\n→ {event.get('name')}")
+            self.body.setPlainText(current + f"\n→ {event.get('summary') or event.get('name')}")
+
+        self.body.viewport().repaint()
 
     def _apply_result(self, result: dict) -> None:
         status = result.get("status")
         if status == "needs_key":
             self.key_edit.show()
             self.key_edit.setFocus()
-            self.body.setPlainText("Paste an xAI API key to let Synapse talk to the model.")
+            self.body.setPlainText("Paste an API key to let Synapse talk to the model.")
             return
         if status == "needs_consent":
             self.consent_id = str(result.get("consent_id") or "")
@@ -439,8 +467,7 @@ class Overlay:  # noqa: PLR0904 — UI surface
             result = self._cli().call("synapse/consent", {
                 "id": self.consent_id,
                 "decision": "allow" if allow else "deny",
-                "continue_text": self.last_ask if allow else "",
-            })
+            }, on_event=self._on_event)
         except ClientError as exc:
             self.body.setPlainText(str(exc))
             self._hide_consent()

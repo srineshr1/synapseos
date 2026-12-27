@@ -191,6 +191,8 @@ gtk-layer-shell
 pipewire
 pipewire-pulse
 wireplumber
+brightnessctl
+polkit
 
 # ---- Installer ----
 calamares
