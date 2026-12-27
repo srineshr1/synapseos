@@ -765,18 +765,32 @@ class DesktopConfigTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertNotIn("copytoram", installed)
 
+    def test_dock_and_welcome(self):
+        root = ROOT / "archiso/airootfs"
+        config = (root / "etc/skel/.config/plasma-org.kde.plasma.desktop-appletsrc").read_text()
+        script = (root / "usr/share/synapseos/dock.js").read_text()
+        self.assertIn("AppletOrder=7;5;4;3", config)
+        position = 0
+        for index, name in zip((7, 5, 4, 3), ("kickoff", "icontasks", "systemtray", "digitalclock")):
+            plugin = "org.kde.plasma." + name
+            position = script.index(f'panel.addWidget("{plugin}")', position)
+            section = config.split(f"[Containments][2][Applets][{index}]")[1].split("\n\n")[0]
+            self.assertIn("plugin=" + plugin, section)
+        self.assertIn("VERSION=12", (root / "usr/bin/synapseos-apply-dock").read_text())
+        entry = root / "etc/xdg/autostart/synapseos-welcome.desktop"
+        self.assertIn("Exec=/usr/bin/synapseos-overlay --welcome", entry.read_text())
+        self.assertIn("pyside6", (root.parent / "packages.x86_64").read_text().splitlines())
+
     def test_sddm_and_ksplash_are_synapseos(self) -> None:
         sddm = (
             ROOT / "archiso/airootfs/etc/sddm.conf.d/10-synapseos.conf"
         ).read_text(encoding="utf-8")
-        self.assertIn("Current=breeze", sddm)
-        breeze_user = (
-            ROOT / "archiso/airootfs/usr/share/sddm/themes/breeze/theme.conf.user"
-        )
-        self.assertTrue(breeze_user.is_file())
-        breeze_conf = breeze_user.read_text(encoding="utf-8")
-        self.assertIn("/usr/share/backgrounds/synapseos/desktop.png", breeze_conf)
-        self.assertIn("showClock=true", breeze_conf)
+        self.assertIn("Current=catppuccin-macchiato-mauve", sddm)
+        theme = ROOT / "archiso/airootfs/usr/share/sddm/themes/catppuccin-macchiato-mauve"
+        self.assertTrue((theme / "Main.qml").is_file())
+        self.assertIn('Background="backgrounds/synapseos.png"', (theme / "theme.conf").read_text())
+        self.assertEqual(str((theme / "backgrounds/synapseos.png").readlink()),
+                         "/usr/share/backgrounds/synapseos/desktop.png")
         self.assertTrue(
             (
                 ROOT / "archiso/airootfs/usr/share/backgrounds/synapseos/desktop.png"

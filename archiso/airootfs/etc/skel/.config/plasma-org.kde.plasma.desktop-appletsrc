@@ -33,7 +33,7 @@ plugin=org.kde.panel
 wallpaperplugin=org.kde.image
 
 [Containments][2][General]
-AppletOrder=3;4;7;5
+AppletOrder=7;5;4;3
 alignment=132
 floating=false
 lengthMode=1
@@ -55,10 +55,7 @@ use24hFormat=0
 
 [Containments][2][Applets][4]
 immutability=2
-plugin=org.kde.plasma.weather
-
-[Containments][2][Applets][4][Configuration][Appearance]
-showTemperatureInCompactMode=true
+plugin=org.kde.plasma.systemtray
 
 [Containments][2][Applets][5]
 immutability=2
